@@ -84,6 +84,11 @@ def test_stripe_full_lifecycle_via_webhooks(client, monkeypatch):
     assert o["tier"] == "pro" and o["cancelAt"] and o["canManage"]
     paid = [h for h in o["history"] if h["kind"] == "paid"][0]
     assert paid["amount"] == "$8.00" and paid["url"].startswith("https://invoice.stripe.com")
+    body, sig = _signed({"id": "evt_R1", "object": "event", "type": "charge.refunded",
+                         "data": {"object": {"object": "charge", "customer": "cus_L1", "amount_refunded": 800}}}, "whsec_test_123")
+    client.post("/api/webhooks/stripe", content=body, headers={"Stripe-Signature": sig})
+    refund = [h for h in client.get("/api/billing").json()["history"] if h["kind"] == "refunded"][0]
+    assert refund["label"] == "Refund issued" and refund["amount"] == "$8.00"
     body, sig = _signed({"id": "evt_L9", "object": "event", "type": "customer.subscription.deleted",
                          "data": {"object": {"id": "sub_L1", "object": "subscription", "customer": "cus_L1", "status": "canceled", "current_period_end": end}}}, "whsec_test_123")
     client.post("/api/webhooks/stripe", content=body, headers={"Stripe-Signature": sig})

@@ -271,10 +271,9 @@ def delete_my_data(response: Response, db: Session = Depends(get_db), v: Viewer 
     user = db.get(User, v.user_id)
     if user and user.stripe_customer_id and get_settings().stripe_secret_key:
         try:
-            import stripe
+            from stripe import StripeClient
 
-            stripe.api_key = get_settings().stripe_secret_key
-            stripe.Customer.delete(user.stripe_customer_id)
+            StripeClient(get_settings().stripe_secret_key).v1.customers.delete(user.stripe_customer_id)
         except Exception:  # never block deletion on Stripe
             logging.getLogger("vfj").warning("stripe customer delete failed", exc_info=True)
     db.execute(update(LlmCall).where(LlmCall.user_id == v.user_id).values(user_id=None))

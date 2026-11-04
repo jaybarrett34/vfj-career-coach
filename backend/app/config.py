@@ -6,7 +6,7 @@ The Settings object is server-only: never return it (or any field of it) from a 
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]  # repo root (holds .env.local)
@@ -45,8 +45,9 @@ class Settings(BaseSettings):
 
     # Data
     database_url: str = ""
-    upstash_redis_rest_url: str = ""
-    upstash_redis_rest_token: str = ""
+    # Vercel Marketplace (Upstash) injects KV_REST_API_*; a manual Upstash setup uses UPSTASH_REDIS_REST_*.
+    upstash_redis_rest_url: str = Field("", validation_alias=AliasChoices("UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"))
+    upstash_redis_rest_token: str = Field("", validation_alias=AliasChoices("UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"))
 
     # Identity
     auth_google_id: str = ""
@@ -65,9 +66,10 @@ class Settings(BaseSettings):
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
     stripe_price_id: str = ""
+    stripe_portal_config_id: str = ""
 
     # Limits
-    max_upload_mb: int = 5
+    max_upload_mb: int = 4  # Vercel caps function request bodies at 4.5 MB
     max_jd_words: int = 8000
 
     @field_validator("gemini_key_strategy")
@@ -77,8 +79,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _guards(self) -> "Settings":
-        if self.stripe_secret_key and not self.stripe_secret_key.startswith("sk_test_"):
-            raise ValueError("Only Stripe TEST keys (sk_test_...) are allowed in this project.")
+        if self.stripe_secret_key and not self.stripe_secret_key.startswith(("rk_test_", "sk_test_")):
+            raise ValueError("Only Stripe TEST keys are allowed (prefer a restricted key, rk_test_...).")
         if not self.is_dev and not self.database_url:
             # Each Vercel instance has its own /tmp, so SQLite there would lose sessions between requests.
             raise ValueError("DATABASE_URL (Postgres/Neon) is required outside local development.")

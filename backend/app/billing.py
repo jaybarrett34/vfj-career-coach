@@ -33,7 +33,7 @@ from app.models import BillingEvent, StripeEvent, Subscription, User
 log = logging.getLogger("vfj.billing")
 ACTIVE = {"active", "trialing", "past_due"}
 STRIPE_GRACE = timedelta(days=7)
-EVENT_LABEL = {"paid": "Payment received", "started": "Pro started", "renewed": "Renewed for another month", "cancel_scheduled": "Cancellation scheduled",
+EVENT_LABEL = {"refunded": "Refund issued", "disputed": "Payment disputed", "paid": "Payment received", "started": "Pro started", "renewed": "Renewed for another month", "cancel_scheduled": "Cancellation scheduled",
                "cancel_undone": "Cancellation undone", "ended": "Switched to Free", "payment_failed": "Payment failed",
                "expired": "Expired (no payment confirmation)"}
 
@@ -140,11 +140,15 @@ def reconcile_all(db: Session, now: datetime | None = None) -> int:
 # ── actions ──────────────────────────────────────────────────────────────────
 
 
-def _stripe():
-    import stripe
+def _client():
+    """A StripeClient instance (the module-level `stripe.api_key` pattern is deprecated)."""
+    from stripe import StripeClient
 
-    stripe.api_key = get_settings().stripe_secret_key
-    return stripe
+    return StripeClient(get_settings().stripe_secret_key)
+
+
+# Tags our Checkout Sessions in the Dashboard (API ≥ 2026-03-25.dahlia); suffix = 8 random letters.
+INTEGRATION_ID = "vfj-pro-checkout-qmtzkrwa"
 
 
 def checkout(db: Session, user: User) -> dict:
@@ -164,15 +168,20 @@ def checkout(db: Session, user: User) -> dict:
         _event(db, user, "started", "stub", now)
         _set_tier(user, True, "stub")
         return {"mode": "stub", "tier": user.tier}
-    stripe = _stripe()
+    client = _client()
     if not user.stripe_customer_id:
-        user.stripe_customer_id = stripe.Customer.create(metadata={"user_id": user.id, "username": user.username or ""}).id
-    sess = stripe.checkout.Session.create(
-        mode="subscription", customer=user.stripe_customer_id, client_reference_id=user.id,
-        line_items=[{"price": s.stripe_price_id, "quantity": 1}],
-        success_url=f"{s.app_origin}/?checkout=success", cancel_url=f"{s.app_origin}/?checkout=cancel",
-        allow_promotion_codes=True, billing_address_collection="auto",
-    )
+        user.stripe_customer_id = client.v1.customers.create(
+            params={"metadata": {"user_id": user.id, "username": user.username or ""}}).id
+        db.flush()
+    # No payment_method_types: Stripe picks eligible methods dynamically from Dashboard settings.
+    sess = client.v1.checkout.sessions.create(params={
+        "mode": "subscription", "customer": user.stripe_customer_id, "client_reference_id": user.id,
+        "line_items": [{"price": s.stripe_price_id, "quantity": 1}],
+        "success_url": f"{s.app_origin}/?checkout=success&session_id={{CHECKOUT_SESSION_ID}}",
+        "cancel_url": f"{s.app_origin}/?checkout=cancel",
+        "allow_promotion_codes": True, "billing_address_collection": "auto",
+        "integration_identifier": INTEGRATION_ID,
+    })
     return {"mode": "stripe", "url": sess.url}
 
 
@@ -183,7 +192,7 @@ def cancel(db: Session, user: User) -> dict:
         raise HTTPException(409, "There's no active subscription to cancel.")
     if not sub.cancel_at_period_end:
         if sub.provider == "stripe":
-            _stripe().Subscription.modify(sub.id, cancel_at_period_end=True)
+            _client().v1.subscriptions.update(sub.id, params={"cancel_at_period_end": True})
         sub.cancel_at_period_end, sub.canceled_at = True, utcnow()
         _event(db, user, "cancel_scheduled", sub.provider)
     return {"cancelAt": sub.current_period_end}
@@ -194,7 +203,7 @@ def resume(db: Session, user: User) -> dict:
     if not sub or not sub.cancel_at_period_end:
         raise HTTPException(409, "Nothing to resume.")
     if sub.provider == "stripe":
-        _stripe().Subscription.modify(sub.id, cancel_at_period_end=False)
+        _client().v1.subscriptions.update(sub.id, params={"cancel_at_period_end": False})
     sub.cancel_at_period_end, sub.canceled_at = False, None
     _event(db, user, "cancel_undone", sub.provider)
     return {"mode": sub.provider, "tier": "pro", "renewsAt": sub.current_period_end}
@@ -205,17 +214,18 @@ def portal(db: Session, user: User) -> dict:
     s = get_settings()
     if not s.stripe_on or not user.stripe_customer_id:
         raise HTTPException(409, "Demo billing has no payment portal; use Cancel on the billing page.")
-    return {"mode": "stripe", "url": _stripe().billing_portal.Session.create(
-        customer=user.stripe_customer_id, return_url=f"{s.app_origin}/?billing=portal").url}
+    params = {"customer": user.stripe_customer_id, "return_url": f"{s.app_origin}/?billing=portal"}
+    if s.stripe_portal_config_id:
+        params["configuration"] = s.stripe_portal_config_id  # cancel-at-period-end + invoices + card update
+    return {"mode": "stripe", "url": _client().v1.billing_portal.sessions.create(params=params).url}
 
 
 def handle_webhook(db: Session, payload: bytes, signature: str) -> None:
     s = get_settings()
     if not s.stripe_on:
         raise HTTPException(404)
-    stripe = _stripe()
     try:
-        stripe.Webhook.construct_event(payload, signature, s.stripe_webhook_secret)  # verifies the signature
+        _client().construct_event(payload, signature, s.stripe_webhook_secret)  # verifies the signature (5-min tolerance)
     except Exception as e:
         raise HTTPException(400, "Bad signature") from e
     event = json.loads(payload)  # plain dicts (newer SDK objects aren't dict-like)
@@ -237,6 +247,17 @@ def handle_webhook(db: Session, payload: bytes, signature: str) -> None:
                    at=datetime.fromtimestamp(ts, UTC).replace(tzinfo=None) if ts else None,
                    amount_cents=obj.get("amount_paid") if etype == "invoice.paid" else obj.get("amount_due"),
                    url=obj.get("hosted_invoice_url"))
+        return
+    if etype in ("charge.refunded", "charge.dispute.created"):
+        # Refunds carry charge.customer; disputes only reference the charge (resolving it needs an API
+        # call), so for a test-mode class project a dispute is logged and shown in the Stripe Dashboard.
+        cust = obj.get("customer")
+        user = db.scalar(select(User).where(User.stripe_customer_id == cust)) if cust else None
+        if user:
+            _event(db, user, "refunded" if etype == "charge.refunded" else "disputed", "stripe",
+                   amount_cents=obj.get("amount_refunded") if etype == "charge.refunded" else obj.get("amount"))
+        else:
+            log.warning("%s for unknown customer (event %s)", etype, event["id"])
         return
     if etype.startswith("customer.subscription."):
         sub = obj
