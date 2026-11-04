@@ -100,9 +100,13 @@ with sync_playwright() as p:
         if s.get("status") == "scored":
             score = s
             break
-    page.wait_for_timeout(1500)
-    wrap_visible = page.evaluate("""() => { const w = document.getElementById('iv-wrap'); if (!w) return false;
-        const r = w.getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.bottom > 0; }""")
+    wrap_visible = False
+    for _ in range(12):  # the UI scrolls once the score arrives; give it up to 6 s
+        page.wait_for_timeout(500)
+        wrap_visible = page.evaluate("""() => { const w = document.getElementById('iv-wrap'); if (!w) return false;
+            const r = w.getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.bottom > 0; }""")
+        if wrap_visible:
+            break
     log(f"interview calls: {calls}")
     if score:
         log(f"scored: overall {score['score']['overall']} · wrap {[w['k'] + '=' + w['v'] for w in score['wrap']]}")
