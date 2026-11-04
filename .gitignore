@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env
+.env*.local
+.env.production
+*.log
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+# python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+backend/vfj.db
+*.db
+# local tooling output
+.playwright-mcp/
+*.log

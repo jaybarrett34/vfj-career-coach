@@ -1,0 +1,131 @@
+"""Typed settings. Reads the repo-root .env.local (local dev) and the process env (Vercel).
+
+The Settings object is server-only: never return it (or any field of it) from a route.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[2]  # repo root (holds .env.local)
+
+
+def _split(v: str | None) -> list[str]:
+    return [s for s in (v or "").replace("\n", ",").replace(" ", ",").split(",") if s]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(ROOT / ".env.local", ROOT / "backend" / ".env.local"),
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # Runtime
+    vercel_env: str = Field("development", alias="VERCEL_ENV")  # development|preview|production
+    app_origin: str = "http://localhost:3000"  # public site origin (CORS + Origin checks)
+    extra_origins: str = ""  # comma-separated extra allowed origins (e.g. preview URLs)
+
+    # Gemini
+    gemini_api_keys: str = ""
+    gemini_keys_text: str = ""
+    gemini_keys_embed: str = ""
+    gemini_keys_live: str = ""
+    gemini_key_strategy: str = "round_robin"
+    gemini_key_cooldown_s: int = 60
+    gemini_model_text: str = "gemini-3.6-flash"
+    gemini_model_text_fallback: str = "gemini-3.5-flash,gemini-3.8-flash,gemini-3.5-flash-lite"
+    gemini_model_fast: str = "gemini-3.5-flash-lite,gemini-flash-lite-latest"
+    gemini_model_embed: str = "gemini-embedding-2"
+    gemini_embed_dim: int = 768
+    gemini_model_live: str = "gemini-3.8-live"
+    gemini_model_live_fallback: str = "gemini-2.5-flash-native-audio-latest"
+
+    # Data
+    database_url: str = ""
+    upstash_redis_rest_url: str = ""
+    upstash_redis_rest_token: str = ""
+
+    # Identity
+    auth_google_id: str = ""
+    auth_google_secret: str = ""
+    # Stub "database" of accounts, created on startup: username:password:tier, comma-separated.
+    seed_accounts: str = "free:123:free,demo:123:pro"
+    session_days: int = 30
+    guest_days: int = 14
+
+    # Integrations
+    resend_api_key: str = ""
+    email_from: str = "VFJ <noreply@localhost>"
+    sentry_dsn: str = ""
+    cron_secret: str = ""
+    billing_provider: str = "auto"  # auto (Stripe when keys are set, else demo) | stripe | stub
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+    stripe_price_id: str = ""
+
+    # Limits
+    max_upload_mb: int = 5
+    max_jd_words: int = 8000
+
+    @field_validator("gemini_key_strategy")
+    @classmethod
+    def _strategy(cls, v: str) -> str:
+        return v if v in ("round_robin", "failover") else "round_robin"
+
+    @model_validator(mode="after")
+    def _guards(self) -> "Settings":
+        if self.stripe_secret_key and not self.stripe_secret_key.startswith("sk_test_"):
+            raise ValueError("Only Stripe TEST keys (sk_test_...) are allowed in this project.")
+        if not self.is_dev and not self.database_url:
+            # Each Vercel instance has its own /tmp, so SQLite there would lose sessions between requests.
+            raise ValueError("DATABASE_URL (Postgres/Neon) is required outside local development.")
+        return self
+
+    # ── derived ──
+    @property
+    def stripe_on(self) -> bool:
+        if self.billing_provider == "stub":
+            return False
+        return bool(self.stripe_secret_key and self.stripe_price_id)
+
+    @property
+    def is_prod(self) -> bool:
+        return self.vercel_env == "production"
+
+    @property
+    def is_dev(self) -> bool:
+        return self.vercel_env == "development"
+
+    @property
+    def db_url(self) -> str:
+        url = self.database_url
+        if not url:  # local dev only (validated above)
+            return f"sqlite:///{ROOT / 'backend' / 'vfj.db'}"
+        if url.startswith("postgres://"):
+            url = "postgresql://" + url[len("postgres://"):]
+        if url.startswith("postgresql://"):
+            url = "postgresql+psycopg://" + url[len("postgresql://"):]
+        return url
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [self.app_origin.rstrip("/"), *[o.rstrip("/") for o in _split(self.extra_origins)]]
+
+    def models(self, tier: str = "text") -> list[str]:
+        """Ordered model chain. tier: text (quality) | fast (cheap per-item steps)."""
+        chain = _split(self.gemini_model_text) + _split(self.gemini_model_text_fallback)
+        if tier == "fast":
+            chain = _split(self.gemini_model_fast) + chain
+        return list(dict.fromkeys(chain))
+
+    def keys_for(self, purpose: str) -> list[str]:
+        own = _split(getattr(self, f"gemini_keys_{purpose.lower()}", ""))
+        return list(dict.fromkeys(own or _split(self.gemini_api_keys)))
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]

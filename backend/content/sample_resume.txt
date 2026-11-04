@@ -1,0 +1,15 @@
+Jordan Lee
+EDUCATION
+B.S. Information Science, State University, 2027
+EXPERIENCE
+Research Assistant, Survey Lab, 2025-2026
+• Responsible for cleaning data for the lab.
+• Built a Python pipeline that merged 3 survey waves (4,200 responses) and cut prep time from a day to an hour.
+• Presented research findings at weekly meetings to the PI and 6 researchers.
+PROJECTS
+• Built SQL dashboards in Excel tracking club membership for 120 members.
+• Helped organize events for the consulting club.
+LEADERSHIP
+• Treasurer, Consulting Club: managed a $3,000 budget across 5 recruiting events.
+SKILLS
+Python, R, SQL, Excel, survey design, statistics, Figma

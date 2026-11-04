@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "backend",
+      "entrypoint": "main:app"
+    },
+    "web": {
+      "root": "web",
+      "framework": null,
+      "installCommand": "",
+      "buildCommand": "",
+      "outputDirectory": "."
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ],
+  "crons": [
+    { "path": "/api/cron/cleanup", "schedule": "0 9 * * *" }
+  ]
+}

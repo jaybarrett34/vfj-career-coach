@@ -1,0 +1,216 @@
+"""API flows with AI unavailable (no keys) — verifies gating, ownership, degradation, deletion."""
+
+from tests.conftest import JD, RESUME, sse
+
+PRO = {"username": "demo", "password": "123"}
+FREE = {"username": "free", "password": "123"}
+
+
+def test_health(client):
+    r = client.get("/api/health")
+    assert r.status_code == 200 and r.json()["db"]["ok"]
+    assert "AIza" not in r.text
+
+
+def test_guest_resume_keyword_flow(client):
+    assert client.get("/api/me").json()["tier"] == "guest"
+    r = client.post("/api/resumes", data={"text": RESUME})
+    assert r.status_code == 200, r.text
+    assert "vfj_sid" in client.cookies  # guest row created lazily on first write
+    rid = r.json()["id"]
+    ev = sse(client.post("/api/resume/match", json={"resume_id": rid, "jd_text": JD, "mode": "ai-fitness"}))
+    result = [e for e in ev if e["type"] == "result"][0]
+    assert result["mode"] == "keyword"  # guest asked for AI → silently keyword
+    assert result["reportId"]
+    assert client.get("/api/resume/reports/latest").json()["matchPct"] == result["matchPct"]
+
+
+def test_upload_validation(client):
+    r = client.post("/api/resumes", files={"file": ("x.pdf", b"not a pdf", "application/pdf")})
+    assert r.status_code == 415
+    r = client.post("/api/resume/match", json={"jd_text": "too short"})
+    assert r.status_code == 422
+
+
+def test_gates(client):
+    assert client.post("/api/jobs/rank", json={"job_ids": ["test:1"]}).status_code == 401
+    assert client.put("/api/jobs/test:1/save").status_code == 401
+    assert client.post("/api/help/chat", json={"messages": [{"text": "hi"}]}).status_code == 401
+    assert client.post("/api/interview/sessions", json={}).status_code == 401
+    assert client.post("/api/auth/login", json={"username": "demo", "password": "wrong"}).status_code == 401
+    assert client.post("/api/auth/login", json={"username": "nobody", "password": "123"}).status_code == 401
+
+
+def test_jobs_search_and_save_free_user(client):
+    r = client.get("/api/jobs/search", params={"q": "analyst"})
+    assert r.status_code == 200 and r.json()["count"] >= 1
+    link = client.post("/api/auth/email", json={"email": "Student@School.edu"}).json()["dev_link"]
+    v = client.get(link.replace("http://testserver", ""), follow_redirects=False)
+    assert v.status_code == 303
+    me = client.get("/api/me").json()
+    assert me["tier"] == "free" and me["email"] == "student@school.edu"
+    jid = r.json()["jobs"][0]["id"]
+    assert client.put(f"/api/jobs/{jid}/save").json()["saved"]
+    assert [j["id"] for j in client.get("/api/jobs/saved").json()] == [jid]
+    assert client.post("/api/jobs/rank", json={"job_ids": [jid]}).status_code == 402  # free: Pro only
+    # magic link is single-use
+    assert "expired" in client.get(link.replace("http://testserver", ""), follow_redirects=False).headers["location"]
+
+
+def test_guest_data_merges_into_account(client):
+    client.post("/api/resumes", data={"text": RESUME})
+    link = client.post("/api/auth/email", json={"email": "merge@school.edu"}).json()["dev_link"]
+    client.get(link.replace("http://testserver", ""), follow_redirects=False)
+    assert len(client.get("/api/resumes").json()) == 1
+
+
+def test_pro_full_flow_degrades_without_ai(client):
+    me = client.post("/api/auth/login", json=PRO).json()
+    assert me["tier"] == "pro" and me["username"] == "demo"
+    assert client.post("/api/auth/login", json=FREE).json()["tier"] == "free"
+    client.post("/api/auth/login", json=PRO)
+    client.post("/api/resumes", data={"text": RESUME})
+    jobs = client.get("/api/jobs/search", params={"q": "analyst"}).json()["jobs"]
+    ev = sse(client.post("/api/jobs/rank", json={"job_ids": [j["id"] for j in jobs[:3]]}))
+    res = [e for e in ev if e["type"] == "result"][0]
+    assert len(res["rankings"]) == len(jobs[:3]) and all(1 <= r["fit"] <= 5 for r in res["rankings"])
+    # text interview with AI down → planned fallback questions
+    s = client.post("/api/interview/sessions", json={"mode": "text", "job_id": jobs[0]["id"]}).json()
+    first = client.post(f"/api/interview/sessions/{s['id']}/reply", json={}).json()
+    assert first["who"] == "ai" and first["text"]
+    client.post(f"/api/interview/sessions/{s['id']}/reply", json={"answer": "Um, I basically built a pipeline in Python."})
+    done = client.post(f"/api/interview/sessions/{s['id']}/complete").json()
+    assert done["score"]["fillers"] == 2 and done["status"] == "scored"
+    # voice token with no LIVE keys → 503 (UI switches to text)
+    v = client.post("/api/interview/sessions", json={"mode": "voice"}).json()
+    assert client.post(f"/api/interview/sessions/{v['id']}/token").status_code == 503
+    db = client.get("/api/debrief").json()
+    assert db["interview"]["score"]["overall"] >= 0
+    ev = sse(client.post("/api/help/chat", json={"messages": [{"text": "What does Pro add?"}]}))
+    assert any(e["type"] == "sources" for e in ev) and "".join(e.get("text", "") for e in ev if e["type"] == "delta")
+
+
+def test_ownership_isolation(client):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    client.post("/api/auth/login", json=PRO)
+    rid = client.post("/api/resumes", data={"text": RESUME}).json()["id"]
+    with TestClient(app) as other:
+        other.post("/api/auth/login", json=FREE)  # a different account
+        assert rid not in [r["id"] for r in other.get("/api/resumes").json()]
+        assert other.delete(f"/api/resumes/{rid}").status_code == 404
+        assert other.post("/api/resume/match", json={"resume_id": rid, "jd_text": JD}).status_code == 404
+
+
+def test_cross_site_post_blocked(client):
+    r = client.post("/api/resumes", data={"text": RESUME}, headers={"Origin": "https://evil.example"})
+    assert r.status_code == 403
+
+
+def test_billing_stub_and_delete_my_data(client):
+    link = client.post("/api/auth/email", json={"email": "buyer@school.edu"}).json()["dev_link"]
+    client.get(link.replace("http://testserver", ""), follow_redirects=False)
+    assert client.post("/api/billing/checkout").json()["tier"] == "pro"
+    assert client.get("/api/me").json()["tier"] == "pro"
+    client.post("/api/resumes", data={"text": RESUME})
+    assert client.delete("/api/me/data").json()["deleted"]
+    assert client.get("/api/me").json()["tier"] == "guest"
+    from sqlalchemy import select
+
+    from app.db import session_scope
+    from app.models import Resume, User
+    with session_scope() as db:
+        assert db.scalar(select(User).where(User.email == "buyer@school.edu")) is None
+        assert all(r.user_id for r in db.scalars(select(Resume)))  # no orphans
+
+
+def test_cron_requires_secret(client):
+    assert client.get("/api/cron/cleanup").status_code == 401
+    assert client.get("/api/cron/cleanup", headers={"Authorization": "Bearer cron-secret"}).status_code == 200
+
+
+def test_signup_then_login(client):
+    r = client.post("/api/auth/signup", json={"username": "NewStudent", "password": "pw1"})
+    assert r.status_code == 200 and r.json()["tier"] == "free"
+    assert client.post("/api/auth/signup", json={"username": "newstudent", "password": "x12"}).status_code == 409
+    client.post("/api/auth/logout")
+    assert client.post("/api/auth/login", json={"username": "newstudent", "password": "pw1"}).json()["tier"] == "free"
+
+
+def test_debrief_has_job_shortlist_and_feed(client):
+    client.post("/api/auth/login", json={"username": "demo", "password": "123"})
+    assert len(client.get("/api/profiles").json()) == 3  # seeded target profiles
+    jobs = client.get("/api/jobs/search", params={"q": "analyst"}).json()["jobs"]
+    client.put(f"/api/jobs/{jobs[0]['id']}/save")
+    d = client.get("/api/debrief").json()
+    assert d["jobs"]["saved"] >= 1 and isinstance(d["jobs"]["shortlist"], list)
+    assert len(client.get("/api/jobs/feed").json()) >= 1
+
+
+def test_empty_search_is_empty_not_fake(client, monkeypatch):
+    from app.jobs import service as jobs_service
+    monkeypatch.setattr(jobs_service, "PROVIDERS", {"test": lambda c, q: []})
+    r = client.get("/api/jobs/search", params={"q": "zzzz unlikely"}).json()
+    assert r["count"] == 0 and r["jobs"] == []
+
+
+def test_last_search_restores_per_profile(client):
+    client.post("/api/auth/login", json={"username": "free", "password": "123"})
+    assert client.post("/api/debrief/summary").json().get("empty") is True  # nothing to summarize yet
+    client.get("/api/jobs/search", params={"q": "analyst"})
+    last = client.get("/api/jobs/last").json()
+    assert last["q"] == "analyst" and len(last["jobs"]) >= 1
+    profiles = client.get("/api/profiles").json()
+    other = [p for p in profiles if not p["active"]][0]
+    client.post(f"/api/profiles/{other['id']}/activate")
+    assert client.get("/api/jobs/last").json() is None  # a different target profile has its own history
+
+
+def test_cv_entries_extend_context(client):
+    client.post("/api/auth/login", json={"username": "demo", "password": "123"})
+    before = client.get("/api/cv").json()
+    r = client.post("/api/cv/entries", json={"title": "Teaching Assistant", "org": "Stats 101", "dates": "2026",
+                                             "details": "Led weekly sections for 40 students\nGraded R assignments"})
+    assert r.status_code == 200, r.text
+    after = client.get("/api/cv").json()
+    assert len(after["items"]) == len(before["items"]) + 1 and after["words"] > before["words"]
+    assert any(i["kind"] == "entry" for i in after["items"])
+    # the interview prompt now carries the added experience
+    s = client.post("/api/interview/sessions", json={"mode": "text"}).json()
+    from app.db import session_scope
+    from app.models import InterviewSession
+    with session_scope() as db:
+        assert "Teaching Assistant" in db.get(InterviewSession, s["id"]).system_prompt
+    assert client.post("/api/cv/entries", json={"title": "x", "details": "short"}).status_code == 422
+
+
+def test_profiles_add_remove_and_suggestions(client):
+    client.post("/api/auth/login", json={"username": "demo", "password": "123"})
+    ps = client.get("/api/profiles").json()
+    active = [p for p in ps if p["active"]][0]
+    new = client.post("/api/profiles", json={"label": "Policy research", "role_family": "policy analyst",
+                                              "locations": ["Washington, DC"], "job_type": "Full-time"}).json()
+    assert new["label"] == "Policy research" and len(client.get("/api/profiles").json()) == len(ps) + 1
+    client.delete(f"/api/profiles/{active['id']}")  # removing the active one promotes another
+    after = client.get("/api/profiles").json()
+    assert sum(p["active"] for p in after) == 1 and active["id"] not in [p["id"] for p in after]
+    r = client.get("/api/profiles/suggested").json()  # AI unavailable in tests → graceful message
+    assert r["items"] == [] and r["reason"]
+
+
+def test_billing_overview_upgrade_cancel_resume(client):
+    client.post("/api/auth/signup", json={"username": "billme", "password": "pw1"})
+    o = client.get("/api/billing").json()
+    assert o["tier"] == "free" and o["provider"] == "stub" and o["history"] == []
+    client.post("/api/billing/checkout")
+    o = client.get("/api/billing").json()
+    assert o["tier"] == "pro" and o["renewsAt"] and o["canCancel"] and o["history"][0]["label"] == "Pro started"
+    c = client.post("/api/billing/cancel").json()
+    o = client.get("/api/billing").json()
+    assert o["tier"] == "pro" and o["cancelAt"] == c["cancelAt"] and o["canResume"] and not o["renewsAt"]  # still Pro until period end
+    client.post("/api/billing/resume")
+    o = client.get("/api/billing").json()
+    assert o["renewsAt"] and o["canCancel"] and [h["kind"] for h in o["history"]][:2] == ["cancel_undone", "cancel_scheduled"]
+    assert client.post("/api/billing/resume").status_code == 409

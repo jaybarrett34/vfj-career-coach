@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/industry-cb324b64-671e-429e-97e4-2bddd41c0b9c/styles.css">
+<script src="_ds/industry-cb324b64-671e-429e-97e4-2bddd41c0b9c/_ds_bundle.js"></script>
+<script src="./image-slot.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+[data-theme="dark"]{--color-bg:#121416;--color-surface:#1a1d20;--color-text:#e4e6e8;--color-accent:#86a9cc;--color-divider:color-mix(in srgb,#e4e6e8 18%,transparent);--color-accent-100:#1d2d3d;--color-accent-200:#2c455d;--color-accent-300:#416180;--color-accent-400:#597ea3;--color-accent-500:#749dc4;--color-accent-600:#94bce3;--color-accent-700:#b5d9fd;--color-accent-800:#d6ebff;--color-accent-900:#eef6ff;--color-neutral-100:#2b2b2d;--color-neutral-200:#424244;--color-neutral-300:#5d5d60;--color-neutral-700:#d4d4d7;--color-neutral-800:#e7e7ea;--color-neutral-900:#f5f5f8;--shadow-lg:0 0 0 1px color-mix(in srgb,#e4e6e8 10%,transparent),0 16px 40px rgba(0,0,0,.55)}
+[data-theme="dark"] .btn-primary:hover{background:var(--color-accent-600)}
+html,body{margin:0;background:var(--color-bg);color:var(--color-text);transition:background .25s,color .25s}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-700)}
+input[type=range]{accent-color:var(--color-accent)}
+input[type=checkbox]{accent-color:var(--color-accent);width:16px;height:16px}
+</style>
+</helmet>
+<div data-theme="{{ themeAttr }}" style="min-height:100vh;background-color:var(--color-bg);color:var(--color-text);transition:background-color .25s,color .25s;background-image:linear-gradient(color-mix(in srgb,var(--color-text) 4%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--color-text) 4%,transparent) 1px,transparent 1px);background-size:48px 48px;font-family:var(--font-body)">
+
+<header ref="{{ headerRef }}" style="position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--color-bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--color-divider)">
+  <div style="max-width:1180px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px">
+    <a href="#" onClick="{{ goLanding }}" style="display:flex;align-items:baseline;gap:8px;color:var(--color-text);margin-right:auto">
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:24px;letter-spacing:.02em">VFJ</span>
+      <span style="font-size:11px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">ihatelinkedinandindeed.fyi</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:8px;order:2">
+      <button class="btn btn-secondary" onClick="{{ toggleTheme }}" title="Theme" style="min-height:34px">{{ themeLabel }}</button>
+      <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ true }}">
+        <button class="btn btn-ghost" onClick="{{ openLogin }}" style="min-height:34px;padding-inline:10px">Log in</button>
+        <button class="btn btn-primary blueprint" onClick="{{ openSignup }}" style="min-height:34px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Sign up</button>
+      </sc-if>
+      <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}">
+        <button class="btn btn-primary blueprint" onClick="{{ askUpgrade }}" style="min-height:34px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Go Pro</button>
+      </sc-if>
+      <sc-if value="{{ isPro }}" hint-placeholder-val="{{ false }}">
+        <span class="tag tag-outline">PRO</span>
+      </sc-if>
+    </div>
+    <nav style="display:flex;gap:2px;overflow-x:auto;order:3;flex:1 1 100%;margin:0 -8px;scrollbar-width:none">
+      <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="6">
+        <a href="#" onClick="{{ n.onClick }}" title="{{ n.title }}" style="flex:none;display:flex;align-items:center;gap:5px;padding:8px 10px;opacity:{{ n.op }};font-family:var(--font-heading);font-weight:600;font-size:15px;letter-spacing:.03em;text-transform:uppercase;color:{{ n.color }};border-bottom:2px solid {{ n.line }}">{{ n.label }}<sc-if value="{{ n.locked }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></sc-if></a>
+      </sc-for>
+    </nav>
+  </div>
+</header>
+
+<main style="max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 80px">
+
+<sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="01 Landing">
+  <section style="display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding:clamp(40px,8vw,96px) 0 56px">
+    <div style="flex:1 1 420px;min-width:0">
+      <div class="card-kicker" style="margin-bottom:16px">AI career coach for college students</div>
+      <h1 style="font-size:clamp(44px,7vw,84px);line-height:.95;margin:0 0 20px;text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance">Find the role. Fix the resume. Rehearse the interview.</h1>
+      <p style="font-size:18px;line-height:1.5;max-width:520px;color:color-mix(in srgb,var(--color-text) 78%,transparent);text-wrap:pretty">VFJ matches you to roles, scores your resume against the posting, and runs voice mock interviews with an interviewer you configure.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:28px">
+        <button class="btn btn-primary blueprint" onClick="{{ openSignup }}" style="font-size:17px;padding:12px 22px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Start free</button>
+        <button class="btn btn-secondary" onClick="{{ goSetup }}" style="font-size:17px;padding:12px 22px">Try a mock interview</button>
+      </div>
+    </div>
+    <div class="blueprint" style="flex:1 1 380px;min-width:0;padding:22px;background:color-mix(in srgb,var(--color-bg) 70%,transparent)">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <span class="card-kicker">Match readout</span>
+        <span style="font-size:11px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ heroStatus }}</span>
+      </div>
+      <div style="font-family:var(--font-heading);font-weight:600;font-size:30px;line-height:1.05">{{ heroRole.title }}</div>
+      <div style="font-size:14px;color:color-mix(in srgb,var(--color-text) 60%,transparent);margin-bottom:20px">{{ heroRole.company }}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;min-height:72px;align-content:flex-start">
+        <sc-for list="{{ heroChips }}" as="c" hint-placeholder-count="5">
+          <span style="font-size:13px;padding:5px 10px;border:1px {{ c.borderStyle }} {{ c.border }};background:{{ c.bg }};color:{{ c.color }};transition:all .3s">{{ c.label }}</span>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:end;margin-top:22px;padding-top:16px;border-top:1px solid var(--color-divider)">
+        <div>
+          <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 55%,transparent);margin-bottom:6px">Keyword match</div>
+          <div style="height:6px;background:color-mix(in srgb,var(--color-text) 8%,transparent)"><div style="height:100%;width:{{ heroPct }}%;background:var(--color-accent);transition:width .4s"></div></div>
+        </div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:40px;line-height:.9">{{ heroPct }}<span style="font-size:18px">%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:40px 0">
+    <h2 style="text-transform:uppercase;font-size:clamp(28px,4vw,40px);margin-bottom:24px">Discover services</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px">
+      <div class="card blueprint" style="padding:22px;gap:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="card-kicker">01 · Job Search</div>
+        <div class="card-title" style="font-size:26px">Roles ranked by fit</div>
+        <p class="card-body" style="font-size:15px">Every result gets a 1–5 fit score against your target profile, with the reason in one line.</p>
+        <button class="btn btn-secondary" onClick="{{ goJobs }}" style="align-self:flex-start">Search jobs</button>
+      </div>
+      <div class="card blueprint" style="padding:22px;gap:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="card-kicker">02 · Resume Review</div>
+        <div class="card-title" style="font-size:26px">ATS score and line edits</div>
+        <p class="card-body" style="font-size:15px">Upload once. See the 0–100 ATS score, which skills you have, imply or miss, and feedback on each bullet.</p>
+        <button class="btn btn-secondary" onClick="{{ goResume }}" style="align-self:flex-start">Review resume</button>
+      </div>
+      <div class="card blueprint" style="padding:22px;gap:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="card-kicker">03 · Mock Interview</div>
+        <div class="card-title" style="font-size:26px">Voice practice, tuned</div>
+        <p class="card-body" style="font-size:15px">Pick an interviewer persona, set how hard it pushes, and talk it through. Get a scored debrief after.</p>
+        <button class="btn btn-secondary" onClick="{{ goSetup }}" style="align-self:flex-start">Set up interview</button>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:40px 0">
+    <div style="display:flex;flex-wrap:wrap;gap:32px 48px;align-items:center">
+      <div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px">
+        <h2 style="text-transform:uppercase;font-size:clamp(28px,4vw,40px);margin:0">Discover roles</h2>
+        <p style="margin:0;font-size:16px;max-width:440px;color:color-mix(in srgb,var(--color-text) 78%,transparent)">Roles posted on company career pages in the last 30 days. Create an account to search all of them and see how you fit.</p>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-accent-700)"><span style="width:7px;height:7px;border-radius:50%;background:var(--color-accent)"></span>Public cache · {{ cacheCount }} roles · refreshed 2h ago</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="tag tag-outline">Indeed</span></div>
+        <button class="btn btn-primary blueprint" onClick="{{ openSignup }}" style="align-self:flex-start;margin-top:6px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Search all roles</button>
+      </div>
+      <div class="blueprint" style="flex:1 1 420px;min-width:0;height:380px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div style="position:absolute;inset:0;overflow:hidden">
+          <div style="transform:translateY({{ carY }});transition:{{ carTrans }}">
+            <sc-for list="{{ carRows }}" as="f" hint-placeholder-count="5">
+              <div style="height:76px;box-sizing:border-box;padding:12px 18px;border-bottom:1px solid var(--color-divider);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-content:center;background:{{ f.bg }};box-shadow:{{ f.edge }};transition:background .5s,box-shadow .5s">
+                <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ f.title }}</div>
+                <div style="font-size:11px;text-align:right;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ f.ago }}</div>
+                <div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ f.company }} · {{ f.loc }} · {{ f.type }}</div>
+                <div style="font-size:11px;text-align:right;color:var(--color-accent-700)">via {{ f.src }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:0;right:0;top:0;height:56px;background:linear-gradient(var(--color-bg),transparent);pointer-events:none"></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,var(--color-bg));pointer-events:none"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:40px 0">
+    <h2 style="text-transform:uppercase;font-size:clamp(28px,4vw,40px);margin-bottom:24px">Pricing</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+      <div class="card blueprint" style="padding:26px;gap:14px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="card-kicker">Free</div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:56px;line-height:1">$0</div>
+        <p class="card-body" style="font-size:15px;flex:none">A fixed ATS check: keyword search that matches your resume against a job description.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:15px;flex:1">
+          <div>— ATS score, 0–100</div><div>— Have / Missing skills</div><div>— Job search and saved jobs</div>
+        </div>
+        <button class="btn btn-secondary" onClick="{{ openSignup }}" style="align-self:flex-start">Create free account</button>
+      </div>
+      <div class="card blueprint" style="padding:26px;gap:14px;border-color:var(--color-accent)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div style="display:flex;justify-content:space-between;align-items:center"><div class="card-kicker">Pro</div><span class="tag tag-accent">Class project</span></div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:56px;line-height:1">$8<span style="font-size:20px"> / month</span></div>
+        <p class="card-body" style="font-size:15px;flex:none">All the AI features. This is a class project, so please don't actually buy it.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:15px;flex:1">
+          <div>— Fit reasons on every job</div><div>— Implied skills and per-bullet rewrites</div><div>— Voice mock interviews with persona controls</div><div>— Debriefs with scores, rewrites and practice items</div>
+        </div>
+        <button class="btn btn-primary blueprint" onClick="{{ askUpgrade }}" style="align-self:flex-start"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>{{ proCta }}</button>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:40px 0">
+    <h2 style="text-transform:uppercase;font-size:clamp(28px,4vw,40px);margin-bottom:16px">FAQ</h2>
+    <div style="border-top:1px solid var(--color-divider);max-width:820px">
+      <sc-for list="{{ faqItems }}" as="q" hint-placeholder-count="5">
+        <div style="border-bottom:1px solid var(--color-divider)">
+          <button onClick="{{ q.onClick }}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:16px;width:100%;padding:18px 0;font-family:var(--font-heading);font-weight:600;font-size:21px;box-sizing:border-box">{{ q.q }}<span style="color:var(--color-accent)">{{ q.sign }}</span></button>
+          <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:0 0 18px;font-size:16px;max-width:680px;color:color-mix(in srgb,var(--color-text) 78%,transparent)">{{ q.a }}</p></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+  <footer style="padding:40px 0 0;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:13px;color:color-mix(in srgb,var(--color-text) 55%,transparent)"><span>VFJ · vibecoding for jobs</span><span>ihatelinkedinandindeed.fyi</span></footer>
+</div>
+</sc-if>
+
+<sc-if value="{{ isJobs }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="02 Job Search" style="padding-top:36px">
+  <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:20px">
+    <h1 style="text-transform:uppercase;margin:0;font-size:clamp(34px,5vw,48px)">Job Search</h1>
+    <span style="font-size:14px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">Target: {{ profileLabel }} · <a href="#" onClick="{{ goSettings }}">change</a></span>
+  </div>
+  <div style="position:relative;min-height:calc(100dvh - {{ hdrH }}px - 140px)">
+  <form onSubmit="{{ runSearch }}" style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;padding:16px 0;border-top:1px solid var(--color-divider);border-bottom:1px solid var(--color-divider);margin-bottom:24px">
+    <div class="field" style="flex:1 1 220px"><label>Keyword</label><input class="input" placeholder="Title, skill or company" value="{{ q }}" onChange="{{ onQ }}"></div>
+    <button class="btn btn-primary blueprint" type="submit" style="min-height:40px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Search</button>
+    <div class="field"><label>Type</label>
+      <div class="seg">
+        <sc-for list="{{ types }}" as="t" hint-placeholder-count="3"><label class="seg-opt"><input type="radio" name="jt" checked="{{ t.on }}" onChange="{{ t.onClick }}">{{ t.label }}</label></sc-for>
+      </div>
+    </div>
+    <sc-if value="{{ isPro }}" hint-placeholder-val="{{ false }}"><div class="field" style="width:120px"><label>Min fit</label>
+      <select class="input" value="{{ minFit }}" onChange="{{ onMinFit }}"><option value="1">Any</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5 only</option></select>
+    </div></sc-if>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px;cursor:pointer"><input type="checkbox" checked="{{ remoteOnly }}" onChange="{{ onRemote }}">Remote only</label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px;cursor:pointer"><input type="checkbox" checked="{{ savedOnly }}" onChange="{{ onSavedOnly }}">{{ savedLabel }}</label>
+  </form>
+  <sc-if value="{{ jTutorial }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:20px;padding:8px 0 40px">
+      <div class="card-kicker">How job search works</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px">
+        <sc-for list="{{ jSteps }}" as="st" hint-placeholder-count="3">
+          <div class="card blueprint" style="padding:20px;gap:8px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="card-kicker">{{ st.n }}</div><div class="card-title" style="font-size:22px">{{ st.t }}</div><p class="card-body" style="font-size:14px">{{ st.b }}</p></div>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:14px;color:color-mix(in srgb,var(--color-text) 65%,transparent)">Try:</span><sc-for list="{{ jTry }}" as="jt" hint-placeholder-count="3"><button class="tag tag-outline" onClick="{{ jt.onClick }}" style="cursor:pointer">{{ jt.t }}</button></sc-for></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ jSearching }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:48px 0;display:flex;justify-content:center"><x-import component="LatticeLoader" from="./LatticeLoader.jsx" status="working" label="Searching postings" pattern="orbit" grid="{{ 3 }}" shape="square" color="var(--color-accent)" cell-size="{{ 8 }}" gap="{{ 3 }}" font-size="{{ 18 }}" hint-size="240px,28px"></x-import></div>
+  </sc-if>
+  <sc-if value="{{ jResults }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;margin-bottom:14px">
+    <span style="font-size:13px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ jobCount }}</span>
+    <sc-if value="{{ jBasicNote }}" hint-placeholder-val="{{ false }}"><button onClick="{{ jBasicAction }}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-accent-700)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></svg>{{ jBasicCta }}</button></sc-if>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <sc-for list="{{ jobList }}" as="j" hint-placeholder-count="4">
+      <div class="card blueprint" style="padding:20px;gap:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start">
+          <div style="flex:1 1 300px;min-width:0">
+            <div style="font-family:var(--font-heading);font-weight:600;font-size:24px;line-height:1.1">{{ j.title }}</div>
+            <div style="font-size:14px;color:color-mix(in srgb,var(--color-text) 65%,transparent);margin-top:2px">{{ j.company }} · {{ j.loc }} · {{ j.type }} · {{ j.mode }} · {{ j.posted }}</div>
+            <div style="font-size:12px;margin-top:4px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">via Indeed · fetched {{ j.fetched }} · <a href="#" onClick="{{ noop }}">Apply on company site ↗</a></div>
+          </div>
+          <sc-if value="{{ isPro }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="tag tag-accent" title="AI rank for your profile">Rank {{ j.rank }}</span>
+            <div style="display:flex;gap:3px"><sc-for list="{{ j.cells }}" as="c" hint-placeholder-count="5"><span style="width:14px;height:14px;border:1px solid var(--color-accent);background:{{ c.bg }}"></span></sc-for></div>
+            <span style="font-family:var(--font-heading);font-weight:600;font-size:22px">{{ j.fit }}/5</span>
+          </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ isPro }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-left:2px solid var(--color-accent)">
+            <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700)">Why this rank</div>
+            <p style="margin:0;font-size:15px;max-width:760px">{{ j.reason }}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">Matched</span><sc-for list="{{ j.hits }}" as="hk" hint-placeholder-count="2"><span class="tag tag-accent">{{ hk }}</span></sc-for><span style="font-size:12px;margin-left:6px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">Gaps</span><sc-for list="{{ j.gaps }}" as="gk" hint-placeholder-count="1"><span class="tag tag-outline" style="border-style:dashed">{{ gk }}</span></sc-for></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ jBasicNote }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ j.tags }}" as="tg" hint-placeholder-count="3"><span class="tag tag-neutral">{{ tg }}</span></sc-for></div></sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px">
+          <button class="btn btn-secondary" onClick="{{ j.onSave }}" style="color:{{ j.saveColor }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="{{ j.saveFill }}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>{{ j.saveLabel }}</button>
+          <button class="btn btn-secondary" onClick="{{ j.onReview }}">Review resume for this job</button>
+          <button class="btn btn-primary blueprint" onClick="{{ j.onPractice }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Practice for this job</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ noJobs }}" hint-placeholder-val="{{ false }}"><p style="padding:40px 0;font-size:16px">No roles match these filters.</p></sc-if>
+  </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isResume }}" hint-placeholder-val="{{ false }}">
+<div ref="{{ rSnapRef }}" style="position:relative;height:calc(100dvh - {{ hdrH }}px);overflow-y:{{ rOverflow }};scroll-snap-type:y proximity;margin:0 calc(-1 * clamp(16px,4vw,40px)) -80px;padding:0 clamp(16px,4vw,40px);scrollbar-width:thin">
+<section data-screen-label="03 Resume Review · Upload" style="position:relative;min-height:100%;box-sizing:border-box;scroll-snap-align:start;padding:36px 0 24px;display:flex;flex-direction:column;gap:20px">
+  <sc-if value="{{ rParsing }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:color-mix(in srgb,var(--color-bg) 35%,transparent)">
+      <div class="blueprint" style="padding:18px 24px;background:var(--color-bg);display:flex;flex-direction:column;gap:10px;align-items:flex-start"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <x-import component="LatticeLoader" from="./LatticeLoader.jsx" status="{{ loaderStatus }}" label="{{ parseStep }}" done-label="Done in" pattern="orbit" grid="{{ 3 }}" shape="square" color="var(--color-accent)" done-color="var(--color-accent)" cell-size="{{ 8 }}" gap="{{ 3 }}" font-size="{{ 18 }}" hint-size="220px,28px"></x-import>
+        <span style="font-size:12px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">{{ rModeLine }}</span>
+      </div>
+    </div>
+  </sc-if>
+  <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px">
+    <h1 style="text-transform:uppercase;margin:0;font-size:clamp(34px,5vw,48px)">Resume Review</h1>
+    <span class="tag tag-accent">{{ rTierTag }}</span>
+    <sc-if value="{{ isPro }}" hint-placeholder-val="{{ false }}">
+      <div class="seg" style="margin-left:auto">
+        <sc-for list="{{ rModeOpts }}" as="mo" hint-placeholder-count="2"><label class="seg-opt"><input type="radio" name="rmode" checked="{{ mo.on }}" onChange="{{ mo.onChange }}">{{ mo.label }}</label></sc-for>
+      </div>
+    </sc-if>
+  </div>
+  <div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;min-height:0">
+    <div class="blueprint" style="padding:20px;display:flex;flex-direction:column;gap:12px;min-height:clamp(300px,48vh,560px)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="card-kicker">01 · Resume</span><span style="font-size:12px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">PDF or DOCX</span></div>
+      <sc-if value="{{ rNoFile }}" hint-placeholder-val="{{ true }}">
+        <label style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;cursor:pointer;border:1px dashed color-mix(in srgb,var(--color-accent) 60%,transparent)">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:26px;text-transform:uppercase">Upload your resume</div>
+          <div style="font-size:14px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">Drop it here or browse. One page preferred.</div>
+          <input type="file" accept=".pdf,.doc,.docx" onChange="{{ onResumeFile }}" style="display:none">
+          <button class="btn btn-ghost" onClick="{{ useSampleResume }}">or use a sample resume</button>
+        </label>
+      </sc-if>
+      <sc-if value="{{ rHasFile }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--color-divider)">
+          <div style="display:flex;align-items:center;gap:12px">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8M16 13H8M16 17H8"></path></svg>
+            <div style="display:flex;flex-direction:column;min-width:0;margin-right:auto"><span style="font-weight:500;overflow:hidden;text-overflow:ellipsis">{{ rFile }}</span><span style="font-size:13px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ bulletCount }} bullets · {{ skillTotal }} skills found</span></div>
+            <button class="btn btn-ghost" onClick="{{ clearResume }}">Replace</button>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--color-divider)">
+            <sc-for list="{{ resumePreview }}" as="rp" hint-placeholder-count="4"><div style="height:8px;width:{{ rp }}%;background:color-mix(in srgb,var(--color-text) 10%,transparent)"></div></sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    <div class="blueprint" style="padding:20px;display:flex;flex-direction:column;gap:12px;min-height:clamp(300px,48vh,560px)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="card-kicker">02 · Job description</span><sc-if value="{{ rNoJd }}" hint-placeholder-val="{{ true }}"><button class="btn btn-ghost" onClick="{{ useSampleJd }}" style="min-height:32px;padding:0 8px;font-size:13px">Use a sample</button></sc-if></div>
+      <textarea class="input" value="{{ jdText }}" onChange="{{ onJd }}" placeholder="Paste the job description here." style="flex:1;min-height:200px;resize:none;font-family:var(--font-body);font-size:14px;line-height:1.55;border-style:dashed;box-sizing:border-box"></textarea>
+    </div>
+  </div>
+  <div class="blueprint" style="padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <sc-if value="{{ rParsing }}" hint-placeholder-val="{{ false }}"><p style="flex:1 1 280px;margin:0;font-size:15px">Matching… results open below when ready.</p></sc-if>
+    <sc-if value="{{ rIdle }}" hint-placeholder-val="{{ true }}">
+      <p style="flex:1 1 280px;margin:0;font-size:15px;line-height:1.5">{{ rIdleLine }}</p>
+      <button class="btn btn-primary blueprint" onClick="{{ startParse }}" disabled="{{ rCantRun }}" style="min-height:44px;padding:0 22px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Run match</button>
+    </sc-if>
+    <sc-if value="{{ rDone }}" hint-placeholder-val="{{ false }}">
+      <p style="flex:1 1 280px;margin:0;font-size:15px">Results are ready: {{ matchPct }}% match for {{ ctxTitle }}.</p>
+      <button class="btn btn-secondary" onClick="{{ scrollToResults }}" style="min-height:44px">See breakdown</button>
+    </sc-if>
+  </div>
+</section>
+
+<sc-if value="{{ rDone }}" hint-placeholder-val="{{ false }}">
+<section ref="{{ rResRef }}" data-screen-label="03b Resume Review · Match" style="min-height:100%;box-sizing:border-box;scroll-snap-align:start;padding:32px 0;display:flex;flex-direction:column;gap:24px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px">
+    <div class="card blueprint" style="padding:24px;gap:8px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">{{ matchKicker }}</div>
+      <div style="display:flex;align-items:baseline;gap:6px"><span style="font-family:var(--font-heading);font-weight:600;font-size:clamp(80px,10vw,120px);line-height:.9">{{ matchPct }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:36px">%</span></div>
+      <p style="margin:6px 0 0;font-size:15px">{{ atsNote }}</p>
+    </div>
+    <div class="card blueprint" style="padding:24px;gap:10px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">Breakdown</div>
+      <sc-for list="{{ rBreak }}" as="rb" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;justify-content:space-between;font-size:14px"><span>{{ rb.k }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:17px">{{ rb.v }}%</span></div>
+          <div style="height:8px;background:color-mix(in srgb,var(--color-text) 8%,transparent)"><div style="height:100%;width:{{ rb.v }}%;background:var(--color-accent)"></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;flex:1">
+    <div style="border:1px solid var(--color-divider);padding:20px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><span class="card-kicker">Job description, highlighted</span><span style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px"><span style="background:color-mix(in srgb,var(--color-accent) 30%,transparent);padding:0 4px">On your resume</span><sc-if value="{{ rAi }}" hint-placeholder-val="{{ false }}"><span style="border-bottom:2px dotted var(--color-accent);padding:0 2px">Implied</span></sc-if><span style="border-bottom:2px dashed var(--color-text);padding:0 2px">Missing</span></span></div>
+      <p style="margin:0;font-size:16px;line-height:1.8"><sc-for list="{{ jdSegs }}" as="sg" hint-placeholder-count="6"><span style="background:{{ sg.bg }};border-bottom:{{ sg.line }};padding:0 {{ sg.pad }}">{{ sg.t }}</span></sc-for></p>
+    </div>
+    <div style="border:1px solid var(--color-divider);padding:20px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><span class="card-kicker">{{ termKicker }}</span><span style="font-size:12px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">weight</span></div>
+      <sc-for list="{{ rTerms }}" as="tm" hint-placeholder-count="6">
+        <div style="display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ tm.t }}</span>
+          <span style="height:12px;background:color-mix(in srgb,var(--color-text) 6%,transparent)"><span style="display:block;height:100%;width:{{ tm.w }}%;background:{{ tm.bg }};border:{{ tm.border }};box-sizing:border-box"></span></span>
+          <span style="text-align:right;font-variant-numeric:tabular-nums">{{ tm.v }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}"><button onClick="{{ askUpgrade }}" style="all:unset;cursor:pointer;margin-top:auto;padding-top:10px;font-size:13px;color:var(--color-accent-700)">Basic Keyword Match counts exact terms only. Pro's AI Fitness Review reads phrases and finds implied skills.</button></sc-if>
+    </div>
+  </div>
+</section>
+<section style="padding:32px 0 80px">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px">
+    <button class="btn btn-primary blueprint" onClick="{{ practiceTarget }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Practice for this job</button>
+    <button class="btn btn-secondary" onClick="{{ goDebrief }}">More details in Debrief</button>
+    <button class="btn btn-ghost" onClick="{{ resetResume }}">Start over</button>
+  </div>
+    <h3 style="text-transform:uppercase;margin-bottom:10px">Skills</h3>
+    <div style="overflow-x:auto;margin-bottom:36px">
+      <table class="table" style="min-width:520px">
+        <thead><tr><th>Skill</th><th>Status</th><th>Evidence</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ skills }}" as="s" hint-placeholder-count="6">
+            <tr><td style="font-weight:500">{{ s.skill }}</td><td><span class="tag {{ s.tagClass }}">{{ s.status }}</span></td><td style="color:color-mix(in srgb,var(--color-text) 75%,transparent)">{{ s.evidence }}</td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="text-transform:uppercase;margin-bottom:12px">Bullet feedback</h3>
+    <sc-if value="{{ isFree }}" hint-placeholder-val="{{ true }}">
+      <div class="blueprint" style="padding:28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <div style="flex:1 1 260px;font-size:15px">Per-bullet feedback and rewrites, plus Implied skills, are Pro features. We found {{ bulletCount }} bullets to review.</div>
+        <button class="btn btn-primary blueprint" onClick="{{ askUpgrade }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Unlock with Pro</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isPro }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <sc-for list="{{ bullets }}" as="b" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px;padding:18px 0;border-bottom:1px solid var(--color-divider)">
+            <div>
+              <div style="display:flex;gap:3px;margin-bottom:8px"><sc-for list="{{ b.cells }}" as="c" hint-placeholder-count="5"><span style="width:10px;height:10px;border:1px solid var(--color-accent);background:{{ c.bg }}"></span></sc-for></div>
+              <div style="font-size:15px;text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--color-text) 35%,transparent);color:color-mix(in srgb,var(--color-text) 70%,transparent)">{{ b.orig }}</div>
+              <div style="font-size:13px;margin-top:6px;color:var(--color-accent-700)">{{ b.issue }}</div>
+            </div>
+            <div style="font-size:15px;border-left:2px solid var(--color-accent);padding-left:14px">{{ b.rewrite }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+</section>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSetup }}" hint-placeholder-val="{{ false }}">
+<div ref="{{ snapRef }}" onScroll="{{ onSnapScroll }}" style="position:relative;height:calc(100dvh - {{ hdrH }}px);overflow-y:auto;scroll-snap-type:y mandatory;margin:0 calc(-1 * clamp(16px,4vw,40px)) -80px;padding:0 clamp(16px,4vw,40px);scrollbar-width:thin">
+<section data-screen-label="04 Mock Interview · Setup" style="min-height:100%;box-sizing:border-box;scroll-snap-align:start;padding-top:36px;padding-bottom:40px;display:flex;flex-direction:column">
+<div style="flex:1">
+  <h1 style="text-transform:uppercase;margin:0 0 6px;font-size:clamp(34px,5vw,48px)">Interview setup</h1>
+  <p style="font-size:15px;color:color-mix(in srgb,var(--color-text) 65%,transparent);margin-bottom:28px">For: {{ ctxTitle }}</p>
+  <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+    <div style="flex:1 1 520px;min-width:0">
+      <div class="card-kicker" style="margin-bottom:12px">Persona preset</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:36px">
+        <sc-for list="{{ presets }}" as="p" hint-placeholder-count="3">
+          <button onClick="{{ p.onClick }}" style="all:unset;position:relative;cursor:pointer;padding:18px;border:1px solid {{ p.border }};background:{{ p.bg }};display:flex;flex-direction:column;gap:6px;box-sizing:border-box">
+            <span style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-heading);font-weight:600;font-size:21px">{{ p.name }}<sc-if value="{{ p.locked }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></sc-if></span>
+            <span style="font-size:13px;line-height:1.4;color:color-mix(in srgb,var(--color-text) 70%,transparent)">{{ p.desc }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div class="card-kicker" style="margin-bottom:6px">Fine-tune</div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ sliders }}" as="sl" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);gap:8px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--color-divider);opacity:{{ sl.opacity }}">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="display:flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ sl.label }}<sc-if value="{{ sl.locked }}" hint-placeholder-val="{{ true }}"><button onClick="{{ askUpgrade }}" title="Pro" style="all:unset;cursor:pointer;display:flex;color:var(--color-accent)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></button></sc-if></span>
+              <span style="font-family:var(--font-heading);font-weight:600;font-size:22px;line-height:1.1">{{ sl.current }}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+              <input type="range" min="0" max="{{ sl.max }}" step="1" value="{{ sl.value }}" onChange="{{ sl.onChange }}" disabled="{{ sl.locked }}" style="width:100%;margin:0">
+              <div style="display:flex;justify-content:space-between;gap:4px">
+                <sc-for list="{{ sl.notchList }}" as="nt" hint-placeholder-count="3"><button onClick="{{ nt.onClick }}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;line-height:1.2;text-align:center;color:{{ nt.color }};font-weight:{{ nt.weight }}"><span style="width:1px;height:6px;background:currentColor"></span>{{ nt.label }}</button></sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <aside class="blueprint" style="flex:1 1 300px;max-width:100%;position:sticky;top:24px;padding:24px;display:flex;flex-direction:column;gap:14px;background:color-mix(in srgb,var(--color-bg) 80%,transparent)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">Live persona</div>
+      <div style="font-family:var(--font-heading);font-weight:600;font-size:40px;line-height:1;text-transform:uppercase">{{ personaName }}</div>
+      <p style="margin:0;font-size:15px;line-height:1.5">{{ personaLine }}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ personaTags }}" as="pt" hint-placeholder-count="3"><span class="tag tag-accent">{{ pt }}</span></sc-for></div>
+      <div style="font-size:13px;color:color-mix(in srgb,var(--color-text) 60%,transparent);padding-top:12px;border-top:1px solid var(--color-divider)">About 15 minutes · 5 questions · voice. Allow microphone access when prompted.</div>
+      <button class="btn btn-primary blueprint btn-block" onClick="{{ startInterview }}" style="font-size:17px;padding:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>{{ startLabel }}</button>
+    </aside>
+  </div>
+</div>
+  <sc-if value="{{ isMember }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ startInterview }}" style="all:unset;cursor:pointer;align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:32px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 60%,transparent)">Scroll to begin<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+  </sc-if>
+</section>
+<section ref="{{ liveRef }}" data-screen-label="05 Mock Interview · Live" style="position:relative;min-height:100%;box-sizing:border-box;scroll-snap-align:start;padding:20px 0 24px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px">
+    <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent)"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-accent)"></span>Live</span>
+    <span style="font-size:14px;margin-right:auto">{{ personaName }} · {{ ctxTitle }}</span>
+    <span class="tag tag-outline">{{ voiceLabel }}</span>
+    <span style="font-size:13px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ qLabel }}</span>
+  </div>
+  <div style="flex:1;display:flex;flex-wrap:wrap;gap:20px;align-items:stretch;min-height:0">
+    <div style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div class="blueprint" style="position:relative;flex:1;min-height:clamp(360px,52vh,640px);overflow:hidden">
+        <div style="position:absolute;inset:0">
+          <x-import component="GhostFibers" from="./GhostFibers.jsx" glow-color="#3b6bff" layers="{{ 2 }}" twist="{{ 0.5 }}" threads="{{ 109 }}" fiber-style="lines" depth-of-field="{{ 1.1 }}" hover-effect="none" intro="{{ true }}" mouse-interaction="{{ true }}" line-color="#dff4ff" secondary-color="#22d3ee" gradient="along" waves="{{ 0.8 }}" volume="{{ 0.5 }}" spread="{{ 1.3 }}" scale="{{ 1.45 }}" rotation="{{ -77 }}" density="{{ 1.2 }}" tips="{{ 1 }}" fold-glow="{{ 0.3 }}" flow="{{ 0.25 }}" particles="{{ 0.7 }}" sparkle="{{ 0.3 }}" light-mode="{{ isLightTheme }}" hint-size="100%,100%"></x-import>
+        </div>
+        <div style="position:absolute;left:18px;top:14px;display:flex;align-items:baseline;gap:10px;pointer-events:none">
+          <span style="font-family:var(--font-heading);font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1;font-variant-numeric:tabular-nums">{{ timer }}</span>
+          <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 60%,transparent)">elapsed</span>
+        </div>
+        <div style="position:absolute;left:50%;top:22%;width:min(720px,86%);transform:translateX(-50%);text-align:center;pointer-events:none;font-family:var(--font-heading);font-weight:500;font-size:clamp(22px,2.6vw,34px);line-height:1.2;text-wrap:balance;color:var(--color-text)">
+          <x-import component="TextTypeStream" from="./TextType.jsx" text="{{ streamText }}" typing-speed="{{ 32 }}" type-effect="blur" cursor-style="bar" show-cursor="{{ true }}" cursor-color="var(--color-accent)" hint-size="100%,80px"></x-import>
+          <div style="margin-top:10px;font-family:var(--font-body);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 45%,transparent)">PLACEHOLDER · streamed interviewer text</div>
+        </div>
+        <div style="position:absolute;left:50%;bottom:6%;width:clamp(150px,22%,230px);aspect-ratio:1;transform:translateX(-50%);pointer-events:none">
+          <div style="position:absolute;inset:0;opacity:{{ opWait }};transition:opacity .7s ease">
+            <x-import component="Strands" from="./Strands.jsx" glass="{{ true }}" energy="{{ 0.6 }}" colors="{{ waitColors }}" waviness="{{ 0.4 }}" spread="{{ 0.4 }}" glow="{{ 0.6 }}" intensity="{{ 0.5 }}" interactive="{{ false }}" light-mode="{{ isLightTheme }}" hint-size="100%,100%"></x-import>
+          </div>
+          <div style="position:absolute;inset:0;opacity:{{ opThink }};transition:opacity .7s ease">
+            <x-import component="Strands" from="./Strands.jsx" glass="{{ true }}" energy="{{ 0.6 }}" colors="{{ thinkColors }}" waviness="{{ 0.4 }}" spread="{{ 0.4 }}" glow="{{ 0.6 }}" intensity="{{ 1.5 }}" interactive="{{ false }}" light-mode="{{ isLightTheme }}" hint-size="100%,100%"></x-import>
+          </div>
+          <div style="position:absolute;inset:0;opacity:{{ opSpeak }};transition:opacity .7s ease">
+            <x-import component="Strands" from="./Strands.jsx" glass="{{ true }}" energy="{{ 0.6 }}" colors="{{ speakColors }}" speed="{{ 2.5 }}" amplitude="{{ 1.55 }}" waviness="{{ 0.4 }}" thickness="{{ 0.6 }}" spread="{{ 1.55 }}" glow="{{ 1.1 }}" intensity="{{ 1.5 }}" hue-shift="{{ 0.23 }}" rim="{{ 1.2 }}" listening="{{ true }}" interactive="{{ false }}" light-mode="{{ isLightTheme }}" hint-size="100%,100%"></x-import>
+          </div>
+        </div>
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px">
+        <div class="seg" title="Dummy state switch · PLACEHOLDER">
+          <sc-for list="{{ voiceOpts }}" as="vo" hint-placeholder-count="4"><label class="seg-opt"><input type="radio" name="voice" checked="{{ vo.on }}" onChange="{{ vo.onChange }}">{{ vo.label }}</label></sc-for>
+        </div>
+        <button class="btn btn-secondary" onClick="{{ toggleMute }}" aria-label="{{ muteLabel }}" title="{{ muteLabel }}" style="min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px">
+          <sc-if value="{{ micOn }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg></sc-if>
+          <sc-if value="{{ micOff }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="22"></line><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg></sc-if>
+          {{ muteLabel }}</button>
+        <button class="btn btn-secondary" onClick="{{ restartLive }}" style="min-height:44px;padding:0 16px">Restart</button>
+        <button class="btn btn-primary blueprint" onClick="{{ goDebrief }}" style="min-height:44px;padding:0 20px;margin-left:auto"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>End and get debrief</button>
+      </div>
+    </div>
+    <aside style="flex:1 1 300px;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:16px;min-height:0">
+      <div style="border:1px solid var(--color-divider);padding:16px 18px">
+        <div class="card-kicker" style="margin-bottom:2px">Rubric · this answer</div>
+        <sc-for list="{{ rubric }}" as="r" hint-placeholder-count="5">
+          <div style="padding:9px 0;border-top:1px solid var(--color-divider)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:14px;font-weight:500">{{ r.name }}</span><span style="display:flex;gap:3px"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4"><span style="width:16px;height:6px;background:{{ c.bg }};transition:background .4s"></span></sc-for></span></div>
+            <div style="font-size:12px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ r.hint }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="border:1px solid var(--color-divider);flex:1;display:flex;flex-direction:column;min-height:200px">
+        <div style="display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--color-divider);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 60%,transparent)"><span>Transcript</span><span>{{ fillerLive }} fillers</span></div>
+        <div ref="{{ transcriptRef }}" style="flex:1;max-height:300px;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+          <sc-for list="{{ transcript }}" as="l" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-family:var(--font-heading);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:{{ l.whoColor }}">{{ l.who }}</span>
+              <span style="font-size:15px;line-height:1.45;color:{{ l.color }}">{{ l.text }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--color-bg) 55%,transparent)">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:400px">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <div style="font-family:var(--font-heading);font-weight:600;font-size:clamp(24px,3vw,32px);text-transform:uppercase;line-height:1">Purchase Pro for AI features</div>
+      <p style="margin:0;font-size:15px;line-height:1.5">Voice mock interviews with a live rubric and transcript are part of Pro.</p>
+      <button class="btn btn-primary blueprint" onClick="{{ askUpgrade }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Buy Pro</button>
+    </div>
+  </div>
+</sc-if>
+</section>
+<section data-screen-label="05b Mock Interview · Wrap-up" style="min-height:100%;box-sizing:border-box;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:48px 0;max-width:720px">
+  <div class="card-kicker">Session saved to your profile</div>
+  <h2 style="text-transform:uppercase;margin:0;font-size:clamp(40px,6vw,64px);line-height:.95">That's a wrap</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;width:100%">
+    <sc-for list="{{ wrapStats }}" as="ws" hint-placeholder-count="4">
+      <div class="blueprint" style="padding:16px;display:flex;flex-direction:column;gap:4px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><span style="font-family:var(--font-heading);font-weight:600;font-size:44px;line-height:1">{{ ws.v }}</span><span style="font-size:13px;color:color-mix(in srgb,var(--color-text) 65%,transparent)">{{ ws.k }}</span></div>
+    </sc-for>
+  </div>
+  <p style="margin:0;font-size:16px;line-height:1.5;color:color-mix(in srgb,var(--color-text) 78%,transparent)">The debrief has per-answer scores and rewrites, filler words by type, and three things to practice.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px">
+    <button class="btn btn-primary blueprint" onClick="{{ goDebrief }}" style="min-height:44px;padding:0 22px;font-size:17px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>See full debrief</button>
+    <button class="btn btn-secondary" onClick="{{ restartLive }}" style="min-height:44px">Run it again</button>
+  </div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDebrief }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="06 Debrief" style="padding-top:36px">
+  <h1 style="text-transform:uppercase;margin:0 0 20px;font-size:clamp(34px,5vw,48px)">Debrief</h1>
+  <div class="blueprint" style="padding:16px 20px;margin-bottom:40px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <div style="display:flex;flex-direction:column;gap:2px;margin-right:auto">
+      <span class="card-kicker">Profile cache</span>
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:22px;text-transform:uppercase">{{ profileLabel }}</span>
+      <span style="font-size:13px;color:color-mix(in srgb,var(--color-text) 65%,transparent)">{{ profileSub }}</span>
+    </div>
+    <sc-for list="{{ cacheStats }}" as="cs" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:2px;min-width:90px"><span style="font-family:var(--font-heading);font-weight:600;font-size:22px">{{ cs.v }}</span><span style="font-size:12px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ cs.k }}</span></div>
+    </sc-for>
+    <span class="tag tag-outline" title="Loads from the user's profile cache once wired">PLACEHOLDER · cached profile</span>
+  </div>
+
+  <section style="position:relative;margin-bottom:56px">
+  <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--color-divider)">
+    <span class="card-kicker">01</span>
+    <h2 style="text-transform:uppercase;margin:0;font-size:clamp(26px,3.4vw,34px)">Mock interview</h2>
+    <span style="font-size:14px;color:color-mix(in srgb,var(--color-text) 65%,transparent)">{{ ctxTitle }} · {{ personaName }} · 14:32</span>
+  </div>
+  <sc-if value="{{ dbTopRow }}" hint-placeholder-val="{{ true }}">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-bottom:40px">
+    <sc-if value="{{ dbOverall }}" hint-placeholder-val="{{ true }}">
+    <div class="card blueprint" style="padding:24px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">Overall</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:104px;line-height:.9">71</span><span style="font-size:18px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">/ 100</span></div>
+      <p style="margin:0;font-size:15px">Strong specifics on technical answers. The conflict answer had no resolution.</p>
+    </div>
+    </sc-if>
+    <sc-if value="{{ dbFillers }}" hint-placeholder-val="{{ true }}">
+    <div class="card blueprint" style="padding:24px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">Filler words</div>
+      <div style="font-family:var(--font-heading);font-weight:600;font-size:104px;line-height:.9">11</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+        <sc-for list="{{ fillers }}" as="fw" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:72px minmax(0,1fr) 20px;gap:10px;align-items:center;font-size:14px"><span>“{{ fw.word }}”</span><span style="height:6px;background:color-mix(in srgb,var(--color-text) 8%,transparent)"><span style="display:block;height:100%;width:{{ fw.pct }}%;background:var(--color-accent)"></span></span><span style="text-align:right">{{ fw.n }}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ dbCriteria }}" hint-placeholder-val="{{ true }}">
+    <div class="card blueprint" style="padding:24px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">By criterion</div>
+      <sc-for list="{{ criteria }}" as="cr" hint-placeholder-count="5">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:4px 0"><span>{{ cr.name }}</span><span style="display:flex;gap:3px"><sc-for list="{{ cr.cells }}" as="c" hint-placeholder-count="4"><span style="width:16px;height:6px;background:{{ c.bg }}"></span></sc-for></span></div>
+      </sc-for>
+    </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ dbReplay }}" hint-placeholder-val="{{ false }}">
+  <div class="blueprint" style="padding:18px 20px;margin-bottom:40px;display:flex;flex-direction:column;gap:12px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="card-kicker">Session replay</span><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 60%,transparent)">PLACEHOLDER · audio + waveform scrubber</span></div>
+    <div style="display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center">
+      <button class="btn btn-secondary btn-icon" onClick="{{ noop }}" style="width:44px;height:44px">▶</button>
+      <div style="position:relative;height:36px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--color-accent) 45%,transparent) 0 2px,transparent 2px 5px)"><span style="position:absolute;left:32%;top:-4px;bottom:-4px;width:1px;background:var(--color-text)"></span></div>
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:18px">04:39 / 14:32</span>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ dbAnswers }}" hint-placeholder-val="{{ true }}">
+  <h3 style="text-transform:uppercase;margin-bottom:8px">Answers</h3>
+  <div style="border-top:1px solid var(--color-divider);margin-bottom:40px">
+    <sc-for list="{{ answers }}" as="a" hint-placeholder-count="4">
+      <div style="border-bottom:1px solid var(--color-divider)">
+        <button onClick="{{ a.onToggle }}" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 0">
+          <span style="font-family:var(--font-heading);font-weight:600;font-size:15px;color:color-mix(in srgb,var(--color-text) 50%,transparent)">Q{{ a.n }}</span>
+          <span style="font-size:16px;font-weight:500">{{ a.q }}</span>
+          <span style="font-family:var(--font-heading);font-weight:600;font-size:22px">{{ a.score }}/5</span>
+        </button>
+        <sc-if value="{{ a.open }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 28px;padding:0 0 20px clamp(0px,4vw,52px)">
+            <div>
+              <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--color-text) 55%,transparent);margin-bottom:6px">You said</div>
+              <div style="font-size:15px;color:color-mix(in srgb,var(--color-text) 75%,transparent)">{{ a.said }}</div>
+              <div style="font-size:13px;margin-top:8px;color:var(--color-accent-700)">{{ a.note }}</div>
+            </div>
+            <sc-if value="{{ dbRewrites }}" hint-placeholder-val="{{ true }}">
+            <div style="border-left:2px solid var(--color-accent);padding-left:14px">
+              <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:6px">Rewrite</div>
+              <div style="font-size:15px">{{ a.rewrite }}</div>
+            </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ dbPractice }}" hint-placeholder-val="{{ true }}">
+  <h3 style="text-transform:uppercase;margin-bottom:14px">Practice next</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px">
+    <sc-for list="{{ practice }}" as="pr" hint-placeholder-count="3">
+      <div class="card blueprint" style="padding:20px;gap:10px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="card-kicker">0{{ pr.n }}</div>
+        <div class="card-title" style="font-size:22px">{{ pr.title }}</div>
+        <p class="card-body" style="font-size:14px">{{ pr.body }}</p>
+        <button class="btn btn-secondary" onClick="{{ goSetup }}" style="align-self:flex-start">Drill this</button>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+  <sc-if value="{{ dbEmpty }}" hint-placeholder-val="{{ false }}"><p style="font-size:16px;padding:24px 0">No debrief modules are enabled in this build.</p></sc-if>
+  <sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--color-bg) 55%,transparent)">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:400px">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <div style="font-family:var(--font-heading);font-weight:600;font-size:clamp(24px,3vw,32px);text-transform:uppercase;line-height:1">Purchase Pro for AI features</div>
+      <p style="margin:0;font-size:15px;line-height:1.5">Per-answer scores, rewrites, filler counts and practice items come with Pro.</p>
+      <button class="btn btn-primary blueprint" onClick="{{ askUpgrade }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Buy Pro</button>
+    </div>
+  </div>
+</sc-if>
+  </section>
+
+  <section style="margin-bottom:56px">
+  <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--color-divider)">
+    <span class="card-kicker">02</span>
+    <h2 style="text-transform:uppercase;margin:0;font-size:clamp(26px,3.4vw,34px)">Resume review</h2>
+    <span style="font-size:14px;color:color-mix(in srgb,var(--color-text) 65%,transparent)">Latest upload, scored against {{ ctxTitle }}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px">
+    <div class="card blueprint" style="padding:22px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">ATS score</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--font-heading);font-weight:600;font-size:72px;line-height:.9">{{ dbAts }}</span><span style="font-size:16px;color:color-mix(in srgb,var(--color-text) 55%,transparent)">/ 100</span></div>
+      <p style="margin:0;font-size:14px">{{ dbAtsDelta }}</p>
+    </div>
+    <div class="card blueprint" style="padding:22px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">Skills</div>
+      <sc-for list="{{ dbSkillRows }}" as="sk" hint-placeholder-count="3">
+        <div style="display:flex;justify-content:space-between;font-size:15px;padding:5px 0;border-top:1px solid var(--color-divider)"><span>{{ sk.k }}</span><span style="font-family:var(--font-heading);font-weight:600;font-size:18px">{{ sk.v }}</span></div>
+      </sc-for>
+    </div>
+    <div class="card blueprint" style="padding:22px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">Bullets</div>
+      <div style="font-family:var(--font-heading);font-weight:600;font-size:40px;line-height:1">{{ dbBullets }}</div>
+      <p style="margin:0;font-size:14px">{{ dbBulletLine }}</p>
+      <button class="btn btn-secondary" onClick="{{ goResume }}" style="align-self:flex-start;margin-top:auto">Open resume review</button>
+    </div>
+  </div>
+  </section>
+
+  <section>
+  <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--color-divider)">
+    <span class="card-kicker">03</span>
+    <h2 style="text-transform:uppercase;margin:0;font-size:clamp(26px,3.4vw,34px)">Job search</h2>
+    <span class="tag tag-outline">PLACEHOLDER · pending job search build</span>
+  </div>
+  <div style="border:1px dashed var(--color-divider);padding:24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px">
+    <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:var(--font-heading);font-weight:600;font-size:40px;line-height:1">{{ savedCount }}</span><span style="font-size:13px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">saved roles</span></div>
+    <p style="margin:0;flex:1 1 280px;font-size:15px;line-height:1.5;color:color-mix(in srgb,var(--color-text) 75%,transparent)">Will show applications sent, fit-score trend across saved roles, and which roles to practice for next.</p>
+    <button class="btn btn-secondary" onClick="{{ goJobs }}">Open job search</button>
+  </div>
+  </section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="07 Settings" style="padding-top:36px;max-width:760px">
+  <h1 style="text-transform:uppercase;margin:0 0 28px;font-size:clamp(34px,5vw,48px)">Settings</h1>
+  <section style="padding:20px 0;border-top:1px solid var(--color-divider);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+    <div style="flex:1 1 300px">
+      <h4 style="text-transform:uppercase;margin-bottom:4px">Account</h4>
+      <p style="font-size:14px;margin:0;color:color-mix(in srgb,var(--color-text) 60%,transparent)">Signed in as you@school.edu</p>
+    </div>
+    <button class="btn btn-secondary" onClick="{{ logout }}">Log out</button>
+  </section>
+  <section style="padding:20px 0;border-top:1px solid var(--color-divider)">
+    <h4 style="text-transform:uppercase;margin-bottom:4px">Target profile</h4>
+    <p style="font-size:14px;color:color-mix(in srgb,var(--color-text) 65%,transparent)">Fit scores, resume scoring and interview questions use the active profile.</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <sc-for list="{{ profiles }}" as="pf" hint-placeholder-count="3">
+        <label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid {{ pf.border }};cursor:pointer;min-height:44px;box-sizing:border-box">
+          <span class="radio"><input type="radio" name="pf" checked="{{ pf.on }}" onChange="{{ pf.onChange }}"><span class="dot"></span></span>
+          <span style="display:flex;flex-direction:column"><span style="font-weight:500;font-size:15px">{{ pf.label }}</span><span style="font-size:13px;color:color-mix(in srgb,var(--color-text) 60%,transparent)">{{ pf.sub }}</span></span>
+        </label>
+      </sc-for>
+    </div>
+  </section>
+  <section style="padding:20px 0;border-top:1px solid var(--color-divider);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+    <div style="flex:1 1 300px">
+      <h4 style="text-transform:uppercase;margin-bottom:4px">Plan</h4>
+      <p style="font-size:14px;margin:0;color:color-mix(in srgb,var(--color-text) 65%,transparent)">{{ planLine }}</p>
+    </div>
+    <sc-if value="{{ isFree }}" hint-placeholder-val="{{ true }}"><button class="btn btn-primary blueprint" onClick="{{ askUpgrade }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Switch to Pro</button></sc-if>
+    <sc-if value="{{ isPro }}" hint-placeholder-val="{{ false }}"><button class="btn btn-secondary" onClick="{{ downgrade }}">Switch to Free</button></sc-if>
+  </section>
+  <section style="padding:20px 0;border-top:1px solid var(--color-divider);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+    <h4 style="text-transform:uppercase;margin:0;flex:1 1 200px">Theme</h4>
+    <div class="seg"><sc-for list="{{ themeOpts }}" as="to" hint-placeholder-count="3"><label class="seg-opt"><input type="radio" name="th" checked="{{ to.on }}" onChange="{{ to.onChange }}">{{ to.label }}</label></sc-for></div>
+  </section>
+  <section style="padding:20px 0;border-top:1px solid var(--color-divider);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+    <div style="flex:1 1 300px">
+      <h4 style="text-transform:uppercase;margin-bottom:4px">Delete my data</h4>
+      <p style="font-size:14px;margin:0;color:color-mix(in srgb,var(--color-text) 65%,transparent)">{{ deleteLine }}</p>
+    </div>
+    <button class="btn btn-secondary" onClick="{{ openDelete }}" style="color:var(--color-text);border-color:var(--color-text)">Delete my data</button>
+  </section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isComp }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="08 Your Competition" style="padding-top:36px">
+  <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:6px">
+    <h1 style="text-transform:uppercase;margin:0;font-size:clamp(34px,5vw,48px)">Your competition</h1>
+    <span class="tag tag-outline">Circular Carousel · React Bits</span>
+  </div>
+  <p style="font-size:15px;max-width:620px;margin:0 0 8px;color:color-mix(in srgb,var(--color-text) 70%,transparent)">Here's the competition. Click a card to see who you're up against.</p>
+  <div style="position:relative;height:clamp(440px,58vw,620px);margin:0 calc(-1 * clamp(16px,4vw,40px));font-family:var(--font-heading);color:var(--color-text)">
+    <x-import component="CircularCarousel" from="./CircularCarousel.jsx" items="{{ compItems }}" preset="cylinder" intro="rise" card-width="{{ 260 }}" aspect-ratio="{{ 0.8 }}" gap="{{ 22 }}" speed="{{ 10 }}" corner-radius="{{ 0 }}" fade-color="{{ compFade }}" depth-fade="{{ 0.7 }}" captions="{{ false }}" on-item-click="{{ compOpenPost }}" hint-size="100%,100%"></x-import>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;margin-top:16px;text-align:center">
+    <p style="margin:0;font-family:var(--font-heading);font-size:clamp(20px,2.4vw,26px);font-weight:500;line-height:1.2;text-wrap:balance;max-width:640px">This is your competition. Prepare with a <a href="#" onClick="{{ compGoResume }}">resume review</a> or a <a href="#" onClick="{{ compGoSetup }}">mock interview</a> today.</p>
+    
+      <button class="btn btn-primary blueprint" onClick="{{ compCta }}" style="display:inline-flex;align-items:center;gap:8px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 3 4 14h7l-1 7 7.5-11h-7z"></path></svg>{{ compCtaLabel }}</button>
+    
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMember }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="blueprint" style="position:fixed;right:clamp(12px,3vw,24px);bottom:88px;z-index:40;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--color-bg);box-shadow:var(--shadow-lg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--color-divider)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path></svg>
+        <span style="font-family:var(--font-heading);font-weight:600;font-size:20px;text-transform:uppercase;margin-right:auto">Help</span>
+        <button class="btn btn-ghost btn-icon" onClick="{{ toggleHelp }}" aria-label="Close help" style="width:36px;height:36px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <div ref="{{ helpRef }}" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{ helpMsgs }}" as="hm" hint-placeholder-count="1">
+          <div style="align-self:{{ hm.align }};max-width:85%;padding:10px 12px;font-size:14px;line-height:1.45;border:1px solid {{ hm.border }};background:{{ hm.bg }}">{{ hm.t }}</div>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px">
+        <sc-for list="{{ helpSuggest }}" as="hs" hint-placeholder-count="3"><button class="tag tag-outline" onClick="{{ hs.onClick }}" style="cursor:pointer">{{ hs.t }}</button></sc-for>
+      </div>
+      <form onSubmit="{{ helpSend }}" style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--color-divider)">
+        <input class="input" value="{{ helpDraft }}" onChange="{{ onHelpDraft }}" placeholder="Ask about the app" style="flex:1;min-width:0;min-height:44px;box-sizing:border-box">
+        <button class="btn btn-primary" type="submit" style="min-height:44px">Send</button>
+      </form>
+    </div>
+  </sc-if>
+  <button class="btn btn-primary blueprint" onClick="{{ toggleHelp }}" aria-label="Open help chat" style="position:fixed;right:clamp(12px,3vw,24px);bottom:20px;z-index:40;width:56px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path></svg></button>
+</sc-if>
+
+<sc-if value="{{ compPostOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="dialog-backdrop" onClick="{{ compClosePost }}" style="z-index:60;display:flex;align-items:center;justify-content:center;padding:clamp(12px,4vw,40px)">
+    <div class="blueprint" onClick="{{ stop }}" style="position:relative;width:min(560px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;gap:12px;padding:12px;background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div role="img" aria-label="LinkedIn post screenshot" style="width:100%;aspect-ratio:0.8;max-height:calc(100vh - 150px);background-image:{{ compPostBg }};background-size:contain;background-position:center;background-repeat:no-repeat"></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+        <span style="font-size:14px;color:color-mix(in srgb,var(--color-text) 70%,transparent)">Think you can do better? Prove it.</span>
+        <div style="display:flex;gap:8px"><button class="btn btn-secondary" onClick="{{ compClosePost }}">Close</button><button class="btn btn-primary blueprint" onClick="{{ compGoSetup }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Mock interview</button></div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isGate }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Gate" style="padding:clamp(40px,8vw,96px) 0;max-width:720px;display:flex;flex-direction:column;gap:16px">
+  <div class="card-kicker">{{ gateKicker }}</div>
+  <h1 style="text-transform:uppercase;margin:0;font-size:clamp(40px,6vw,64px);line-height:.95">{{ gateTitle }}</h1>
+  <p style="margin:0;font-size:17px;max-width:560px;color:color-mix(in srgb,var(--color-text) 78%,transparent)">{{ gateBody }}</p>
+  <div class="blueprint" style="padding:18px 20px;display:flex;flex-direction:column;gap:8px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <sc-for list="{{ gateList }}" as="g" hint-placeholder-count="2"><div style="font-size:15px">{{ g }}</div></sc-for>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">
+    <button class="btn btn-primary blueprint" onClick="{{ gateAction }}" style="font-size:16px;padding:11px 20px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>{{ gateCta }}</button>
+    <button class="btn btn-secondary" onClick="{{ gateAltAction }}" style="font-size:16px;padding:11px 20px">{{ gateAlt }}</button>
+  </div>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{ loginOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="dialog-backdrop" onClick="{{ closeDialogs }}" style="z-index:50">
+    <div class="dialog blueprint" onClick="{{ stop }}" style="background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">{{ loginKicker }}</div>
+      <div class="dialog-title" style="font-size:28px;text-transform:uppercase">{{ loginTitle }}</div>
+      <div class="dialog-body">Use your school email and we'll send a sign-in link. No password.</div>
+      <div class="field"><label>School email</label><input class="input" type="email" placeholder="you@school.edu"></div>
+      <button class="btn btn-primary blueprint btn-block" onClick="{{ doLogin }}" style="padding:11px"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Send sign-in link</button>
+      <button class="btn btn-secondary" onClick="{{ doLogin }}" style="width:100%;padding:11px">Continue with Google</button>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px"><span style="color:color-mix(in srgb,var(--color-text) 60%,transparent)">Demo: both sign you in on Free.</span><a href="#" onClick="{{ toggleLoginMode }}">{{ loginSwitch }}</a></div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ upgradeOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="dialog-backdrop" onClick="{{ closeDialogs }}" style="z-index:50">
+    <div class="dialog blueprint" onClick="{{ stop }}" style="background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="card-kicker">Pro</div>
+      <div class="dialog-title" style="font-size:28px;text-transform:uppercase">Unlock the AI features</div>
+      <div class="dialog-body">Fit reasons, implied skills, bullet rewrites, voice mock interviews with every persona control, and debriefs. This is a class project, so please don't actually buy it.</div>
+      <div style="font-family:var(--font-heading);font-weight:600;font-size:36px">$8 <span style="font-size:16px">/ month</span></div>
+      <div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDialogs }}">Not now</button><button class="btn btn-primary blueprint" onClick="{{ confirmUpgrade }}"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Switch to Pro</button></div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ deleteOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="dialog-backdrop" onClick="{{ closeDialogs }}" style="z-index:50">
+    <div class="dialog blueprint" onClick="{{ stop }}" style="background:var(--color-bg)"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div class="dialog-title" style="font-size:28px;text-transform:uppercase">Delete all your data?</div>
+      <div class="dialog-body">This removes your resumes, interview recordings and transcripts, debriefs, saved jobs and target profiles. It can't be undone.</div>
+      <div class="dialog-actions"><button class="btn btn-secondary" onClick="{{ closeDialogs }}">Cancel</button><button class="btn btn-primary" onClick="{{ confirmDelete }}" style="background:var(--color-text);border-color:var(--color-text)">Delete everything</button></div>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;auth&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;guest&quot;,&quot;free&quot;,&quot;pro&quot;],&quot;default&quot;:&quot;guest&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;State&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;landing&quot;,&quot;jobs&quot;,&quot;resume&quot;,&quot;setup&quot;,&quot;live&quot;,&quot;debrief&quot;,&quot;competition&quot;,&quot;settings&quot;],&quot;default&quot;:&quot;landing&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;State&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;system&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;system&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;State&quot;},&quot;dbOverall&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Debrief modules&quot;},&quot;dbFillers&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Debrief modules&quot;},&quot;dbCriteria&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Debrief modules&quot;},&quot;dbReplay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Debrief modules&quot;},&quot;dbAnswers&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Debrief modules&quot;},&quot;dbRewrites&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Debrief modules&quot;},&quot;dbPractice&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Debrief modules&quot;}}">
+// TODO(backend): replace static JOBS with results from the Indeed MCP connector — AI builds keyword queries from the active target profile, calls the connector, and maps each hit to {title,company,loc,type,mode,remote,fit,posted,tags,reason}.
+const JOBS=[
+{id:'j1',title:'Associate Product Analyst',company:'Lumen Health',loc:'Boston, MA',type:'Full-time',mode:'Hybrid',remote:false,fit:4,posted:'2d ago',tags:['SQL','Excel','Stakeholder comms'],reason:'Your SQL coursework and survey pipeline project cover 4 of 5 required skills. Tableau is listed as required and missing from your resume.'},
+{id:'j2',title:'Research Assistant, Neuroscience',company:'Bay Bio Institute',loc:'Ithaca, NY',type:'Full-time',mode:'On-site',remote:false,fit:5,posted:'1d ago',tags:['R','Lab methods','IRB'],reason:'Lab experience, R and IRB training all match. Your thesis topic overlaps their current study.'},
+{id:'j3',title:'UX Research Intern',company:'Tandem',loc:'Remote',type:'Internship',mode:'Remote',remote:true,fit:4,posted:'5h ago',tags:['Interviews','Survey design','Figma'],reason:'Interview studies and survey design match. The posting asks for a portfolio link; your resume has none.'},
+{id:'j4',title:'Marketing Coordinator',company:'Northfield Outdoor',loc:'Denver, CO',type:'Full-time',mode:'On-site',remote:false,fit:3,posted:'3d ago',tags:['Copywriting','Social','Analytics'],reason:'Writing samples and a social campaign match. Paid ads and their analytics tools are required and not on your resume.'},
+{id:'j5',title:'Financial Analyst Intern',company:'Corridor Capital',loc:'New York, NY',type:'Internship',mode:'Hybrid',remote:false,fit:3,posted:'1w ago',tags:['Modeling','Excel','Valuation'],reason:'Modeling coursework matches. They prefer a prior finance internship or club role, which your resume does not show.'},
+{id:'j6',title:'Software Engineer I',company:'Parcel',loc:'Remote',type:'Full-time',mode:'Remote',remote:true,fit:2,posted:'4d ago',tags:['Go','APIs','Postgres'],reason:'You meet the Python requirement, but the role asks for a year of backend work in Go.'}];
+const JOB_SRC={j1:['Indeed','2h ago'],j2:['Indeed','2h ago'],j3:['Indeed','40m ago'],j4:['Indeed','5h ago'],j5:['Indeed','2h ago'],j6:['Indeed','1h ago']};
+const FEED_SRC=Array(8).fill('Indeed');
+const GATES={jobs:['Job Search','Search every role in the cache and see a 1–5 fit score against your target profile.',['Free · search, filters, saved jobs and a keyword-based fit score','Pro · a one-line reason behind every fit score']],resume:['Resume Review','Your resume is saved to your account so you can score it against any posting.',['Free · fixed ATS keyword score with Have / Missing skills','Pro · Implied skills and feedback on every bullet']],setup:['Mock Interview','Voice interviews with an interviewer persona you configure, scored after each session.',['Free · browse personas and tune the basic sliders','Pro · voice interviews, live rubric and debriefs']],live:['Live interview','Voice interviews are part of Pro.',['Pro · voice interviews with every persona control','Pro · live transcript and rubric']],debrief:['Debrief','Scores, rewrites and practice items from your mock interviews.',['Pro · per-answer scores and rewrites','Pro · filler-word count and three practice items']],settings:['Settings','Target profiles, plan and data controls.',['Target profiles, plan, theme and data deletion']]};
+const COMP_N=26;
+// TODO(backend): JD_SEGS / TERMS are stub output; the match endpoint returns highlighted segments and per-term weights.
+const JD_SEGS=j=>[["We're hiring a "+j.title+" to join "+j.company+". You'll use ",null],['SQL','have'],[' and ',null],['Python','have'],[' to clean and analyze data, build dashboards in ',null],['Tableau','miss'],[', and present findings to ',null],['stakeholders','implied'],['. Requirements: ',null],['Excel','have'],[', ',null],['data visualization','implied'],[', ',null],['A/B testing','miss'],[' and ',null],['statistics','have'],['. Bonus: ',null],['dbt','miss'],[' or ',null],['Airflow','miss'],['.',null]];
+const TERMS=[['SQL',.82,'have'],['Tableau',.74,'miss'],['Python',.68,'have'],['A/B testing',.61,'miss'],['data visualization',.55,'implied'],['statistics',.49,'have'],['stakeholders',.41,'implied'],['Excel',.37,'have'],['dbt',.30,'miss'],['Airflow',.26,'miss']];
+const HELP_START=[{t:'Hi. Ask me anything about job search, resume review, mock interviews or your plan.'}];
+const HELP_SUGGEST=['How is fit scored?','What does Pro add?','Where is my data stored?'];
+const HELP_ANS={'How is fit scored?':'Each role gets a 1–5 score against your active target profile. Free uses keyword overlap; Pro adds a one-line reason.','What does Pro add?':'Voice mock interviews, full debriefs, implied skills and per-bullet rewrites. This is a class project, so please don’t actually buy it.','Where is my data stored?':'In your profile cache. You can wipe it from Settings → Delete my data.'};
+const compPh=(n)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="520" height="650" viewBox="0 0 520 650"><defs><pattern id="g" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#5980a6" stroke-opacity=".18"/></pattern></defs><rect width="520" height="650" fill="#e7e7ea"/><rect width="520" height="650" fill="url(#g)"/><rect x="24" y="24" width="472" height="602" fill="none" stroke="#5980a6" stroke-width="2"/><text x="44" y="96" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="600" font-size="64" fill="#1d1f20">#'+n+'</text><text x="44" y="580" font-family="Barlow,Arial,sans-serif" font-size="22" fill="#416180">competition/'+n+'.png</text><text x="44" y="606" font-family="Barlow,Arial,sans-serif" font-size="18" fill="#5d5d60">PLACEHOLDER · drop screenshot</text></svg>');
+const FEED=[['Policy Analyst','Civic Data Lab','Washington, DC','Full-time'],['Junior Designer','Fieldnote Studio','Chicago, IL','Full-time'],['Lab Technician','Meridian Bio','San Diego, CA','Full-time'],['Content Intern','Low Tide Media','Remote','Internship'],['Operations Associate','Harbor Co-op','Portland, OR','Full-time'],['Data Analyst','Greenway Transit','Remote','Full-time'],['Teaching Fellow','Northside Academy','Philadelphia, PA','Fellowship'],['Sales Development Rep','Quarry','Austin, TX','Full-time']];
+const AGES=['just now','2 min ago','5 min ago','9 min ago','14 min ago','21 min ago','30 min ago','42 min ago'];
+const HERO=[
+{title:'Associate Product Analyst',company:'Lumen Health · Boston',kws:['SQL','Excel','A/B testing','Tableau','Stakeholder comms','Python'],have:[1,1,0,0,1,1]},
+{title:'Marketing Coordinator',company:'Northfield Outdoor · Denver',kws:['Copywriting','Content calendar','Canva','Paid social','Analytics'],have:[1,1,1,0,0]},
+{title:'Research Assistant',company:'Bay Bio Institute · Ithaca',kws:['R','Lab methods','IRB','Data cleaning','Literature review'],have:[1,1,1,1,1]}];
+const LINES=[
+{who:'ai',t:'Thanks for joining. To start, walk me through a project where you had to learn something quickly.'},
+{who:'you',t:'Sure. Last spring I joined a lab that was moving its survey data into Python, and um, I had about two weeks before the first analysis was due.'},
+{who:'ai',t:'What did you personally build, versus what the team already had?'},
+{who:'you',t:'I wrote the cleaning pipeline, basically the part that merged three survey waves and flagged incomplete responses. That cut prep time from a day to about an hour.'},
+{who:'ai',t:'How did you know the merged data was correct?'},
+{who:'you',t:'I spot-checked against the raw exports and wrote, like, a handful of tests for the edge cases, like duplicate IDs.'},
+{who:'ai',t:'Good. Let\u2019s move on. Tell me about a time you disagreed with a teammate.'}];
+const RUBRIC=[{name:'Structure',final:3,hint:'Situation and action are clear'},{name:'Specificity',final:4,hint:'Numbers: two weeks, three waves, a day to an hour'},{name:'Relevance to role',final:3,hint:'Ties to data cleaning in the posting'},{name:'Concision',final:2,hint:'Setup ran long before the action'},{name:'Delivery',final:2,hint:'Fillers: um, basically, like'}];
+const SKILLS=[['Python','Have','Survey pipeline project'],['SQL','Have','DATA 3100 coursework'],['Excel','Have','Skills section'],['Data visualization','Implied','Charts in lab report; no tool named'],['Stakeholder communication','Implied','Presented findings to PI and 6 lab members'],['Tableau','Missing','Required qualification'],['A/B testing','Missing','Preferred qualification'],['Healthcare domain','Missing','Preferred qualification']];
+const BULLETS=[
+{orig:'Responsible for cleaning data for the lab.',score:2,issue:'Describes a duty, not a result. No tools or scale.',rewrite:'Built a Python pipeline that merged 3 survey waves (4,200 responses) and cut data prep from a day to an hour.'},
+{orig:'Helped organize events for the consulting club.',score:2,issue:'\u201cHelped\u201d hides your role. No numbers.',rewrite:'Organized 5 recruiting events for 120+ members, coordinating speakers from 4 firms.'},
+{orig:'Presented research findings at weekly meetings.',score:3,issue:'Add the audience and an outcome.',rewrite:'Presented weekly findings to the PI and 6 researchers; two analyses shaped the next study protocol.'},
+{orig:'Proficient in Python, R, SQL, Excel.',score:4,issue:'Keyword-dense and ATS-friendly.',rewrite:'Keep as is. Move it under a Skills heading so parsers find it.'}];
+const ANSWERS=[
+{q:'Walk me through a project where you had to learn something quickly.',score:4,said:'Last spring I joined a lab that was moving its survey data into Python, and um, I had about two weeks before the first analysis was due\u2026',note:'Clear setup and result. You took 40 seconds to reach the action.',rewrite:'When my lab moved its survey data to Python, I had two weeks before the first analysis. I learned pandas from the lab\u2019s old code, then wrote a pipeline that merged three survey waves. Prep time went from a day to an hour.'},
+{q:'What did you personally build, versus what the team already had?',score:3,said:'I wrote the cleaning pipeline, basically the part that merged three survey waves\u2026',note:'Good ownership. \u201cBasically\u201d undercut it.',rewrite:'The merge step was mine. I wrote the pipeline that joined three survey waves and flagged incomplete responses; the team already had the analysis code.'},
+{q:'How did you know the merged data was correct?',score:3,said:'I spot-checked against the raw exports and wrote, like, a handful of tests\u2026',note:'Say what the tests caught.',rewrite:'I spot-checked 50 records against the raw exports and wrote tests for duplicate IDs and missing waves. They caught 37 duplicates before the first analysis.'},
+{q:'Tell me about a time you disagreed with a teammate.',score:2,said:'So there was this group project where, like, we didn\u2019t agree on the scope\u2026',note:'No resolution stated. The interviewer asked twice.',rewrite:'In a capstone project, a teammate wanted to add a second dataset two weeks before the deadline. I proposed we scope it as a stretch goal and ship the core analysis first. We did, and added the dataset in the final week.'}];
+const PRACTICE=[{title:'Lead with the action',body:'Keep setup under 15 seconds. Drill three STAR answers on a timer.'},{title:'Cut \u201clike\u201d and \u201cbasically\u201d',body:'Pause instead of filling. Drill a two-minute answer with zero fillers.'},{title:'End conflict stories with a result',body:'Close with what changed and what you would do again.'}];
+const PROFILES=[{label:'Data & research',sub:'Northeast · Full-time · New grad 2027'},{label:'Product analyst',sub:'Remote or hybrid · Full-time'},{label:'UX research',sub:'Internship · Summer 2027'}];
+const PRESETS={realistic:{name:'Realistic',desc:'A typical first-round interviewer. Fair, some follow-ups.',pro:true,v:{harsh:2,formal:1,tech:1,follow:1,pace:1}},manager:{name:'Hiring Manager',desc:'Cares about ownership and results. Probes your claims.',pro:true,v:{harsh:3,formal:2,tech:1,follow:2,pace:1}},pressure:{name:'Maximum Pressure',desc:'Challenges every answer and moves fast.',pro:true,v:{harsh:5,formal:1,tech:2,follow:2,pace:2}}};
+const SL=[{k:'harsh',label:'Harshness',notches:['Supportive','Easy','Lukewarm','Critical','Harsh','Sadistic']},{k:'formal',label:'Formality',notches:['Casual','Neutral','Formal']},{k:'tech',label:'Technical depth',notches:['Behavioral','Projects Only','Technical']},{k:'follow',label:'Follow-ups',notches:['1','2','3']},{k:'pace',label:'Pace',notches:['Slow','Steady','Fast']}];
+const pick=(v,a)=>a[Math.min(a.length-1,Math.floor(v/100*a.length))];
+const cells=(n,max,on,off)=>Array.from({length:max},(_,i)=>({bg:i<n?on:off}));
+const ACC='var(--color-accent)',OFF='transparent',FAINT='color-mix(in srgb,var(--color-text) 12%,transparent)';
+
+class Component extends DCLogic {
+  state={screen:this.props.startScreen??'landing',auth:this.props.auth??'guest',themePref:this.props.theme??'system',sysDark:false,loginOpen:false,loginMode:'signup',carAnim:false,saved:{j2:true},q:'',type:'All',remoteOnly:false,savedOnly:false,minFit:1,ctxJob:'j1',rStage:'empty',parsePct:0,preset:'realistic',s:{...PRESETS.realistic.v},upgradeOpen:false,deleteOpen:false,deleted:false,profile:0,faq:0,heroIdx:0,heroStep:0,feedOff:0,feedSec:0,openAns:0,compImgs:{},hdrH:104,voiceOverride:'auto',liveOn:false,live:{line:0,ch:0,pause:0,sec:0,muted:false}};
+  waveRef=React.createRef();headerRef=React.createRef();snapRef=React.createRef();liveRef=React.createRef(); transcriptRef=React.createRef();helpRef=React.createRef();rSnapRef=React.createRef();rResRef=React.createRef(); amp=0.1;
+  componentDidMount(){
+    this.mq=window.matchMedia('(prefers-color-scheme: dark)');
+    this.onMq=()=>this.setState({sysDark:this.mq.matches});
+    this.mq.addEventListener('change',this.onMq); this.onMq();
+    this.heroT=setInterval(()=>this.setState(s=>{const r=HERO[s.heroIdx];return s.heroStep<r.kws.length+5?{heroStep:s.heroStep+1}:{heroIdx:(s.heroIdx+1)%HERO.length,heroStep:0};}),520);
+    this.feedT=setInterval(()=>{this.setState({carAnim:true});this.carTo=setTimeout(()=>this.setState(s=>({carAnim:false,feedOff:(s.feedOff+1)%FEED.length})),650);},3000);
+    if(this.state.screen==='live'){this.pendingLive=true;}
+    this.hro=new ResizeObserver(()=>{const el=this.headerRef.current;if(el&&Math.round(el.offsetHeight)!==this.state.hdrH)this.setState({hdrH:Math.round(el.offsetHeight)});});
+    if(this.headerRef.current)this.hro.observe(this.headerRef.current);
+    this.flushLive();for(let i=1;i<=COMP_N;i++){const n=String(i).padStart(2,'0');['png','jpg'].forEach(ext=>{const im=new Image();im.onload=()=>this.setState(st=>st.compImgs[n]?null:{compImgs:{...st.compImgs,[n]:im.src}});im.src='competition/'+n+'.'+ext;});}
+    const loop=()=>{this.raf=requestAnimationFrame(loop);this.draw();const el=this.transcriptRef.current;if(el&&this.state.liveOn&&el.scrollHeight-el.scrollTop-el.clientHeight>2)el.scrollTop=el.scrollHeight;};loop();
+  }
+  componentDidUpdate(){this.flushLive();if(this.pendingRes){const sn=this.rSnapRef.current,r=this.rResRef.current;if(sn&&r){this.pendingRes=false;sn.scrollTo({top:r.offsetTop,behavior:'smooth'});}}}
+  flushLive(){if(!this.pendingLive)return;const sn=this.snapRef.current,lv=this.liveRef.current;if(!sn||!lv)return;this.pendingLive=false;sn.scrollTo({top:lv.offsetTop,behavior:this.pendingSmooth?'smooth':'auto'});this.pendingSmooth=false;if(!this.state.liveOn)this.beginLive();}
+  helpAsk(t){t=t.trim();if(!t)return;const msgs=[...(this.state.helpMsgs||HELP_START),{me:true,t}];this.setState({helpMsgs:msgs,helpDraft:''},()=>this.helpScroll());clearTimeout(this.helpT);this.helpT=setTimeout(()=>{this.setState(st=>({helpMsgs:[...(st.helpMsgs||[]),{t:HELP_ANS[t]||'PLACEHOLDER · the assistant reply will stream here once the help model is wired.'}]}),()=>this.helpScroll());},650);}
+  indeedSearch(term){/* TODO(backend): GET /api/jobs/search?q=term → server calls the Indeed API (MCP connector) and returns [{id,title,company,loc,type,mode,posted,url,snippet}]. Pro adds POST /api/jobs/rank {jobs, profileId} → [{id,rank,fit,reason,matched,gaps}] (AI match, not keyword overlap). */return new Promise(res=>setTimeout(()=>res(JOBS.filter(j=>(j.title+j.company+j.tags.join(' ')).toLowerCase().includes(term.toLowerCase()))),1400));}
+  doSearch(term){this.setState({jSearching:true});const id=(this.jReq=(this.jReq||0)+1);this.indeedSearch(term).then(hits=>{if(id!==this.jReq)return;this.setState({jSearching:false,jSearched:true,jq:hits.length?term:'*'});});}
+  helpScroll(){const el=this.helpRef.current;if(el)el.scrollTop=el.scrollHeight;}
+  beginLive(){this.startLive();this.setState({liveOn:true});}
+  componentWillUnmount(){if(this.hro)this.hro.disconnect();clearTimeout(this.carTo);clearInterval(this.heroT);clearInterval(this.feedT);this.stopLive();clearInterval(this.parseT);cancelAnimationFrame(this.raf);this.mq.removeEventListener('change',this.onMq);}
+  isDark(){const p=this.state.themePref;return p==='dark'||(p==='system'&&this.state.sysDark);}
+  startLive(){this.stopLive();this.setState({live:{line:0,ch:0,pause:0,sec:0,muted:false}});
+    this.liveT=setInterval(()=>this.setState(s=>{const L={...s.live},cur=LINES[L.line];if(!cur)return null;
+      if(L.ch<cur.t.length)L.ch=Math.min(cur.t.length,L.ch+(cur.who==='ai'?3:2));else if(L.line<LINES.length-1){L.pause++;if(L.pause>20){L.line++;L.ch=0;L.pause=0;}}else return null;return {live:L};}),55);
+    this.secT=setInterval(()=>this.setState(s=>({live:{...s.live,sec:s.live.sec+1}})),1000);}
+  stopLive(){clearInterval(this.liveT);clearInterval(this.secT);}
+  draw(){const c=this.waveRef.current;if(!c)return;const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;
+    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+    const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+    const cs=getComputedStyle(document.documentElement),a1=cs.getPropertyValue('--color-accent').trim(),a2=cs.getPropertyValue('--color-accent-400').trim(),tx=cs.getPropertyValue('--color-text').trim();
+    const L=this.state.live,cur=LINES[L.line],talking=cur&&L.ch<cur.t.length&&!(cur.who==='you'&&L.muted);
+    const target=talking?(cur.who==='ai'?0.85:1):0.08;this.amp+=(target-this.amp)*0.06;
+    const t=performance.now()/1000,waves=[[a1,1,1.5,1.4,0,.22],[a2,.75,2.2,-1.9,1.7,.16],[tx,.35,3.2,2.6,3.1,0]];
+    waves.forEach(([col,a,f,sp,o,fill])=>{x.beginPath();x.moveTo(0,h/2);
+      for(let px=0;px<=w;px+=2){const k=px/w,env=Math.pow(Math.sin(Math.PI*k),2.2),wob=1+0.25*Math.sin(t*1.3+o);x.lineTo(px,h/2+Math.sin(k*Math.PI*2*f+t*sp+o)*env*h*.36*this.amp*a*wob);}
+      x.strokeStyle=col;x.lineWidth=1.5;x.globalAlpha=fill?1:.5;x.stroke();if(fill){x.lineTo(w,h/2);x.closePath();x.globalAlpha=fill;x.fillStyle=col;x.fill();}x.globalAlpha=1;});
+  }
+  setScreen(screen,extra){window.scrollTo(0,0);if(screen==='live'){this.pendingLive=true;screen='setup';}else{this.stopLive();this.state.liveOn&&this.setState({liveOn:false});}this.setState({screen,...(extra||{})});}
+  go=(screen)=>(e)=>{if(e&&e.preventDefault)e.preventDefault();this.setScreen(screen);};
+  renderVals(){
+    const s=this.state,auth=s.auth,isPro=auth==='pro',isFree=auth==='free',isGuest=auth==='guest',dark=this.isDark();
+    let scr=s.screen;if(!isGuest&&scr==='landing')scr='jobs';if(scr==='live')scr='setup';
+    const gateKey=isGuest&&!['landing','competition','resume','jobs'].includes(scr)?'guest':null;
+    const show=k=>!gateKey&&scr===k,G=GATES[scr]||GATES.settings;
+    const F=(k,d)=>this.props[k]??d,db={dbOverall:F('dbOverall',true),dbFillers:F('dbFillers',true),dbCriteria:F('dbCriteria',true),dbReplay:F('dbReplay',false),dbAnswers:F('dbAnswers',true),dbRewrites:F('dbRewrites',true),dbPractice:F('dbPractice',true)};
+    const openAuth=m=>()=>this.setState({loginOpen:true,loginMode:m,upgradeOpen:false});
+    const NAV=[...(isGuest?[['landing','Home']]:[]),['jobs','Jobs'],['resume','Resume'],['setup','Mock Interview'],['debrief','Debrief'],['competition','Your competition'],...(isGuest?[]:[['settings','Settings']])];
+    const navLock=k=>isGuest?(['setup','debrief'].includes(k)?'Account required':null):(isFree&&k==='setup'?'Pro feature':null);
+    const navScreen=scr==='live'?'setup':scr;
+    const job=JOBS.find(j=>j.id===s.ctxJob)||JOBS[0];
+    const hr=HERO[s.heroIdx],shown=Math.min(s.heroStep,hr.kws.length);
+    const heroChips=hr.kws.map((k,i)=>{const rev=i<shown,h=hr.have[i];return {label:k,borderStyle:rev&&!h?'dashed':'solid',border:rev?ACC:FAINT,bg:rev&&h?ACC:'transparent',color:rev&&h?'var(--color-bg)':rev?'var(--color-accent-700)':'color-mix(in srgb,var(--color-text) 35%,transparent)'};});
+    const haveShown=hr.have.slice(0,shown).filter(Boolean).length,heroPct=Math.round(haveShown/hr.kws.length*100);
+    const list=!s.jq?[]:JOBS.filter(j=>(s.type==='All'||j.type===s.type)&&(!s.remoteOnly||j.remote)&&(!s.savedOnly||s.saved[j.id])&&(!isPro||j.fit>=s.minFit)&&(s.jq==='*'||(j.title+j.company+j.tags.join(' ')).toLowerCase().includes(s.jq.toLowerCase()))).sort((a,b)=>b.fit-a.fit);
+    const ordered=isPro?[...list].sort((x,y)=>y.fit-x.fit):list;
+    const jobList=ordered.map((j,ri)=>({...j,rank:'#'+(ri+1),hits:j.tags.slice(0,2),gaps:j.tags.slice(2),src:JOB_SRC[j.id][0],fetched:JOB_SRC[j.id][1],cells:cells(j.fit,5,ACC,OFF),saveLabel:s.saved[j.id]?'Saved':'Save',saveFill:s.saved[j.id]?'currentColor':'none',saveColor:s.saved[j.id]?'var(--color-accent)':'var(--color-text)',
+      onSave:()=>this.setState(st=>({saved:{...st.saved,[j.id]:!st.saved[j.id]}})),onReview:()=>this.setScreen('resume',{ctxJob:j.id}),onPractice:()=>this.setScreen('setup',{ctxJob:j.id})}));
+    const v=s.s,N=k=>SL.find(d=>d.k===k).notches[v[k]];
+    const personaName=`The ${['Supportive','Easygoing','Lukewarm','Critical','Harsh','Sadistic'][v.harsh]} ${['Behavioral Lead','Project Reviewer','Technical Lead'][v.tech]}`;
+    const personaLine=`${['Casual and conversational','Neutral and professional','Formal and structured'][v.formal]}. ${['One follow-up','Two follow-ups','Three follow-ups'][v.follow]} per answer. ${['Gives you time to think','Keeps a steady rhythm','Moves on quickly'][v.pace]}.`;
+    const personaTags=[N('tech'),N('pace'),`${N('follow')} follow-up${v.follow===0?'':'s'}`];
+    const setVal=(k)=>(e)=>{const val=+e.target.value;this.setState(st=>({s:{...st.s,[k]:val},preset:null}));};
+    const setNotch=(k,i)=>()=>{if(!isPro)return this.setState({upgradeOpen:true});this.setState(st=>({s:{...st.s,[k]:i},preset:null}));};
+    const sliders=SL.map(d=>{const locked=!isPro;return {...d,max:d.notches.length-1,value:v[d.k],current:d.notches[v[d.k]],locked,opacity:locked?0.55:1,onChange:setVal(d.k),notchList:d.notches.map((n,i)=>({label:n,color:i===v[d.k]?'var(--color-accent-700)':'color-mix(in srgb,var(--color-text) 50%,transparent)',weight:i===v[d.k]?600:400,onClick:setNotch(d.k,i)}))};});
+    const presets=Object.entries(PRESETS).map(([k,p])=>{const locked=p.pro&&!isPro,on=s.preset===k;return {...p,locked,border:on?ACC:'var(--color-divider)',bg:on?'color-mix(in srgb,var(--color-accent) 12%,transparent)':'transparent',onClick:()=>locked?this.setState({upgradeOpen:true}):this.setState({preset:k,s:{...p.v}})};});
+    const L=s.live,transcript=[];
+    LINES.slice(0,L.line+1).forEach((ln,i)=>{const text=i<L.line?ln.t:ln.t.slice(0,L.ch);if(!text)return;const ai=ln.who==='ai';transcript.push({who:ai?'Interviewer':'You',text,whoColor:ai?'var(--color-accent)':'var(--color-text)',color:ai?'var(--color-text)':'color-mix(in srgb,var(--color-text) 80%,transparent)'});});
+    const prog=Math.min(1,(L.line+(LINES[L.line]?L.ch/LINES[L.line].t.length:0))/(LINES.length-1));
+    const rubric=RUBRIC.map(r=>({...r,cells:cells(Math.round(r.final*Math.min(1,prog*1.4)),4,ACC,FAINT)}));
+    const spoken=transcript.filter(t=>t.who==='You').map(t=>t.text).join(' ').toLowerCase();
+    const fillerLive=(spoken.match(/\b(um|like|basically)\b/g)||[]).length;
+    const cur=LINES[L.line],talking=cur&&L.ch<cur.t.length;
+    const speaker=!cur?'':talking?(cur.who==='ai'?'Interviewer speaking':(L.muted?'Muted':'Listening to you')):'…';
+    const qn=Math.min(5,1+Math.floor(L.line/2));
+    const ats=[0,52,58,66,73,81][job.fit];
+    const skills=SKILLS.map(([skill,status,evidence])=>{const lockedImp=status==='Implied'&&!isPro;return {skill,status:lockedImp?'Implied · Pro':status,evidence:lockedImp?'Upgrade to see how your resume implies this skill':evidence,tagClass:status==='Have'?'tag-accent':status==='Implied'?'tag-outline':'tag-neutral'};});
+    const cnt=t=>SKILLS.filter(x=>x[1]===t).length;
+    const jdSegsRaw=JD_SEGS(job),jdSample=jdSegsRaw.map(x=>x[0]).join(''),jdText=s.jdText||'';
+    const aiMode=isPro&&s.rMode!=='basic';
+    const kindOf=k=>k==='implied'&&!aiMode?'miss':k;
+    const jdSegs=jdSegsRaw.map(([t,k])=>{const kk=k&&kindOf(k);return {t,bg:kk==='have'?'color-mix(in srgb,var(--color-accent) 30%,transparent)':'transparent',line:kk==='miss'?'2px dashed var(--color-text)':kk==='implied'?'2px dotted var(--color-accent)':'0',pad:kk?'3px':'0'};});
+    const rTerms=TERMS.map(([t,w,k])=>{const kk=kindOf(k);return {t,v:w.toFixed(2),w:Math.round(w*100),bg:kk==='have'?'var(--color-accent)':kk==='implied'?'color-mix(in srgb,var(--color-accent) 40%,transparent)':'transparent',border:kk==='miss'?'1px dashed var(--color-text)':'0'};});
+    const tw=TERMS.reduce((a,x)=>a+x[1],0),hw=TERMS.reduce((a,x)=>a+(x[2]==='have'?x[1]:x[2]==='implied'&&aiMode?x[1]*0.8:0),0);
+    const matchPct=Math.round(hw/tw*100);
+    const rBreak=aiMode?[{k:'Required skills',v:78},{k:'Phrase fitness',v:71},{k:'Experience framing',v:64},{k:'Bonus terms',v:22}]:[{k:'Required terms',v:62},{k:'All terms',v:matchPct},{k:'Bonus terms',v:0}];
+    return {
+      navItems:NAV.map(([k,l])=>({label:l,onClick:this.go(k),locked:!!navLock(k),title:navLock(k)||l,op:navLock(k)?0.7:1,color:navScreen===k?'var(--color-accent)':'var(--color-text)',line:navScreen===k?'var(--color-accent)':'transparent'})),
+      isLanding:show('landing'),isJobs:show('jobs'),isResume:show('resume'),isSetup:show('setup'),isLive:show('live'),isDebrief:show('debrief'),isSettings:show('settings'),isComp:show('competition'),
+      compFade:dark?'#121416':'#f2f2f3',
+      compGoResume:e=>{e&&e.preventDefault();this.go('resume')();},compGoSetup:e=>{e&&e.preventDefault();this.setState({compPost:null});this.go('setup')();},compShowPro:!isPro,compCtaLabel:isPro?'Launch dashboard':'Buy Pro',compCta:isPro?this.go('debrief'):(isGuest?openAuth('signup'):()=>this.setState({upgradeOpen:true})),
+      helpOpen:!!s.helpOpen,helpRef:this.helpRef,helpDraft:s.helpDraft||'',onHelpDraft:e=>this.setState({helpDraft:e.target.value}),
+      toggleHelp:()=>this.setState(st=>({helpOpen:!st.helpOpen})),
+      helpMsgs:(s.helpMsgs||HELP_START).map(m=>({t:m.t,align:m.me?'flex-end':'flex-start',border:m.me?'var(--color-accent)':'var(--color-divider)',bg:m.me?'color-mix(in srgb,var(--color-accent) 12%,transparent)':'transparent'})),
+      helpSuggest:HELP_SUGGEST.map(t=>({t,onClick:()=>this.helpAsk(t)})),
+      helpSend:e=>{e.preventDefault();this.helpAsk(this.state.helpDraft||'');},
+      profileSub:PROFILES[s.profile].sub,savedCount:String(Object.values(s.saved||{}).filter(Boolean).length),
+      cacheStats:[{k:'Resume ATS',v:String(ats)},{k:'Interviews',v:'1'},{k:'Saved roles',v:String(Object.values(s.saved||{}).filter(Boolean).length)},{k:'Synced',v:'Just now'}],
+      dbAts:String(ats),dbAtsDelta:'Up 9 from your previous upload.',
+      dbSkillRows:[{k:'Have',v:String(cnt('Have'))},{k:'Implied',v:isPro?String(cnt('Implied')):'Pro'},{k:'Missing',v:String(cnt('Missing'))}],
+      dbBullets:isPro?(BULLETS.filter(b=>b.score>=4).length+' / '+BULLETS.length):String(BULLETS.length),dbBulletLine:isPro?'bullets already score 4 or higher. Rewrites are ready for the rest.':'bullets found. Per-bullet feedback is a Pro feature.',
+      compPostOpen:s.compPost!=null,compPostSrc:s.compPost!=null?(s.compImgs[String(s.compPost+1).padStart(2,'0')]||('uploads/post-'+String(s.compPost+1).padStart(2,'0')+'.png')):'',compPostBg:s.compPost!=null?'url("'+(s.compImgs[String(s.compPost+1).padStart(2,'0')]||('uploads/post-'+String(s.compPost+1).padStart(2,'0')+'.png'))+'")':'none',
+      compOpenPost:(item,i)=>{clearTimeout(this.compT);this.compT=setTimeout(()=>this.setState({compPost:i}),420);},compClosePost:()=>this.setState({compPost:null}),
+      compItems:Array.from({length:COMP_N},(_,i)=>{const n=String(i+1).padStart(2,'0');return {src:s.compImgs[n]||('uploads/post-'+n+'.png'),alt:'r/LinkedInLunatics post '+n,title:'Post #'+n,subtitle:'r/LinkedInLunatics'};}),
+      compUpload:e=>{const files=[...(e.target.files||[])];if(!files.length)return;this.setState(st=>{const m={...st.compImgs};let k=1;files.forEach(f=>{while(m[String(k).padStart(2,'0')]&&k<=COMP_N)k++;if(k<=COMP_N){m[String(k).padStart(2,'0')]=URL.createObjectURL(f);k++;}});return {compImgs:m};});},
+      ...db,dbTopRow:db.dbOverall||db.dbFillers||db.dbCriteria,dbEmpty:!Object.entries(db).some(([k,v])=>v&&k!=='dbRewrites'),noop:e=>e&&e.preventDefault&&e.preventDefault(),
+      isGate:!!gateKey,gateKicker:gateKey==='guest'?'Account required':'Pro feature',gateTitle:G[0],gateBody:G[1],gateList:G[2],
+      gateCta:gateKey==='guest'?'Create free account':'Switch to Pro',gateAction:gateKey==='guest'?openAuth('signup'):()=>this.setState({upgradeOpen:true}),
+      gateAlt:gateKey==='guest'?'Log in':'Back to setup',gateAltAction:gateKey==='guest'?openAuth('login'):this.go('setup'),
+      openLogin:openAuth('login'),openSignup:openAuth('signup'),loginOpen:s.loginOpen,
+      loginKicker:s.loginMode==='login'?'Welcome back':'Free account',loginTitle:s.loginMode==='login'?'Log in':'Create your account',
+      loginSwitch:s.loginMode==='login'?'New here? Sign up':'Have an account? Log in',
+      toggleLoginMode:e=>{e.preventDefault();this.setState(st=>({loginMode:st.loginMode==='login'?'signup':'login'}));},
+      doLogin:()=>this.setState({auth:'free',loginOpen:false}),logout:()=>{this.stopLive();this.setState({auth:'guest',screen:'landing'});},
+      goLanding:this.go(isGuest?'landing':'jobs'),goJobs:this.go('jobs'),goResume:this.go('resume'),goSetup:this.go('setup'),goSettings:this.go('settings'),goDebrief:this.go('debrief'),
+      isPro,isFree,isGuest,isMember:!isGuest,themeAttr:dark?'dark':'light',themeLabel:{system:'Theme: Auto',light:'Theme: Light',dark:'Theme: Dark'}[s.themePref],
+      toggleTheme:()=>this.setState(st=>({themePref:{system:'light',light:'dark',dark:'system'}[st.themePref]})),
+      askUpgrade:isGuest?openAuth('signup'):()=>this.setState({upgradeOpen:true}),upgradeOpen:s.upgradeOpen,deleteOpen:s.deleteOpen,
+      closeDialogs:()=>this.setState({upgradeOpen:false,deleteOpen:false,loginOpen:false}),stop:e=>e.stopPropagation(),
+      confirmUpgrade:()=>this.setState({auth:'pro',upgradeOpen:false}),downgrade:()=>this.setState({auth:'free'}),
+      proCta:isPro?'You are on Pro':'Try Pro',
+      heroRole:hr,heroChips,heroPct,heroStatus:shown<hr.kws.length?'Scanning posting…':`${haveShown} of ${hr.kws.length} keywords found`,
+      cacheCount:48,carY:s.carAnim?'-76px':'0px',carTrans:s.carAnim?'transform .6s cubic-bezier(.4,0,.2,1)':'none',
+      carRows:Array.from({length:6},(_,i)=>{const n=(i+s.feedOff)%FEED.length,f=FEED[n],focus=i===(s.carAnim?3:2);return {title:f[0],company:f[1],loc:f[2],type:f[3],src:FEED_SRC[n],ago:AGES[(n*3)%AGES.length],bg:focus?'color-mix(in srgb,var(--color-accent) 12%,transparent)':'transparent',edge:focus?'inset 3px 0 0 var(--color-accent)':'none'};}),
+      faqItems:[['Is billing real?','Yes. But this is a class project please do not purchase a subscription I don\'t want to get sued.'],['What does the free ATS check do?','It compares the keywords in your resume against a job description and scores the overlap from 0 to 100. The scoring is fixed and does not use AI.'],['How does the mock interview work?','You talk to an AI interviewer by voice. Choose a persona, tune how harsh, formal and technical it is, then get a debrief with scores and rewritten answers.'],['Who is it for?','College students and recent graduates in any major.'],['Can I delete my data?','Yes. Settings → Delete my data removes your resumes, transcripts, debriefs and saved jobs.']].map(([q,a],i)=>({q,a,open:s.faq===i,sign:s.faq===i?'−':'+',onClick:()=>this.setState(st=>({faq:st.faq===i?-1:i}))})),
+      profileLabel:PROFILES[s.profile].label,q:s.q,onQ:e=>this.setState({q:e.target.value}),
+      types:['All','Full-time','Internship'].map(t=>({label:t,on:s.type===t,onClick:()=>this.setState({type:t})})),
+      minFit:String(s.minFit),onMinFit:e=>this.setState({minFit:+e.target.value}),remoteOnly:s.remoteOnly,onRemote:e=>this.setState({remoteOnly:e.target.checked}),
+      savedOnly:s.savedOnly,onSavedOnly:e=>this.setState({savedOnly:e.target.checked}),savedLabel:`Saved (${Object.values(s.saved).filter(Boolean).length})`,
+      runSearch:e=>{e&&e.preventDefault&&e.preventDefault();const term=(this.state.q||'').trim();if(!term)return;this.doSearch(term);},
+      jTutorial:!isGuest&&!s.jSearched&&!s.jSearching,jSearching:!!s.jSearching,jResults:!!s.jSearched&&!s.jSearching,
+      jSteps:[{n:'01',t:'Type a keyword',b:'A title, a skill or a company. We turn it into queries using your target profile.'},{n:'02',t:isPro?'We rank what we find':'We pull live postings',b:isPro?'Live postings come back ranked and scored 1–5 for fit against your resume, with the reason and matched keywords.':'Live postings from Indeed come back in posting order. Pro ranks them 1–5 for fit against your resume.'},{n:'03',t:'Act on a role',b:'Save it to your profile, review your resume against it, or practice an interview for it.'}],
+      jTry:['Data analyst','UX research intern','SQL'].map(t=>({t,onClick:()=>{this.setState({q:t});this.doSearch(t);}})),
+      jBasicNote:!isPro,jBasicCta:isGuest?'Make a free account to save roles':'Pro ranks these against your resume',jBasicAction:isGuest?openAuth('signup'):()=>this.setState({upgradeOpen:true}),jOrder:isPro?'ranked for you by AI':'in Indeed order',jLockTitle:isGuest?'Make an account':'Purchase Pro for AI features',
+      jLockBody:isGuest?'Job search ranks live postings against your resume and saves results to your profile. Create a free account to get started.':'Job search uses AI to query live postings and rank them against your resume. It is part of Pro.',
+      jLockCta:isGuest?'Make an account':'Buy Pro',jLockAction:isGuest?openAuth('signup'):()=>this.setState({upgradeOpen:true}),
+      jobList,noJobs:!jobList.length,jobCount:`${jobList.length} role${jobList.length===1?'':'s'} from Indeed · ${isPro?'ranked for you by AI':'in posting order'}`,
+      targetId:job.id,jobOptions:JOBS.map(j=>({id:j.id,label:`${j.title} · ${j.company}`})),onTarget:e=>this.setState({ctxJob:e.target.value,jdText:null,rStage:'empty'}),
+      rEmpty:s.rStage==='empty',rParsing:s.rStage==='parsing',rDone:s.rStage==='done',parsePct:s.parsePct,
+      parseStep:s.parsePct<35?'Reading resume…':s.parsePct<70?'Extracting skills and bullets…':`Matching against ${job.company} posting…`,
+      startParse:e=>{if(e&&e.type==='click'&&e.preventDefault)e.preventDefault();if(!s.rFile||!jdText.trim())return;/* TODO(backend): POST resume file + JD text to /api/resume/match with mode (aiMode? 'ai-fitness' : 'keyword'); stream progress, resolve with {matchPct,breakdown,terms,segments,skills,bullets}. Timer below simulates it. */clearInterval(this.parseT);this.setState({rStage:'parsing',parsePct:0});this.parseT=setInterval(()=>this.setState(st=>{const p=st.parsePct+4;if(p>=100){clearInterval(this.parseT);this.setState({loaderDone:true});setTimeout(()=>{this.pendingRes=true;this.setState({rStage:'done',loaderDone:false});},700);return {parsePct:100};}return {parsePct:p};}),60);},
+      resetResume:()=>{this.setState({rStage:'empty',rFile:null});const sn=this.rSnapRef.current;if(sn)sn.scrollTo({top:0,behavior:'smooth'});},
+      rSnapRef:this.rSnapRef,rResRef:this.rResRef,rFile:s.rFile||'',rNoFile:!s.rFile,rHasFile:!!s.rFile,
+      onResumeFile:e=>{const f=e.target.files&&e.target.files[0];if(f)this.setState({rFile:f.name,rStage:'empty'});},
+      useSampleResume:e=>{e.preventDefault();e.stopPropagation();this.setState({rFile:'Sample_Resume_2027.pdf',rStage:'empty'});},
+      clearResume:()=>this.setState({rFile:null,rStage:'empty'}),
+      jdText,onJd:e=>this.setState({jdText:e.target.value,rStage:'empty'}),
+      rIdle:s.rStage==='empty',rCantRun:!s.rFile||!jdText.trim(),
+      rIdleLine:!s.rFile?'Add your resume to run the match.':!jdText.trim()?'Add a job description to run the match.':(aiMode?'Ready. AI Fitness Review reads phrases, finds implied skills and scores each bullet.':'Ready. Basic Keyword Match compares exact terms.'),
+      rAi:aiMode,wrapStats:[{k:'Overall score',v:'71'},{k:'Questions answered',v:'5 / 5'},{k:'Duration',v:'14:32'},{k:'Filler words',v:'11'}],/* TODO(backend): wrap-up stats come from the session summary endpoint */
+useSampleJd:()=>this.setState({jdText:jdSample,rStage:'empty'}),rNoJd:!jdText.trim(),rTierTag:isGuest?'Guest':isPro?'Pro':'Free',
+      rModeOpts:[['ai','AI Fitness Review'],['basic','Basic Keyword Match']].map(([k,l])=>({label:l,on:(k==='ai')===aiMode,onChange:()=>this.setState({rMode:k,rStage:'empty'})})),
+      rModeLine:aiMode?'AI Fitness Review':'Basic Keyword Match',loaderStatus:s.loaderDone?'done':'working',rOverflow:s.rStage==='done'?'auto':'hidden',
+      matchKicker:aiMode?'AI fitness':'Keyword match',termKicker:aiMode?'Phrase fitness by term':'Keyword weight by term',
+      matchPct:String(matchPct),rBreak,rTerms,jdSegs,skillTotal:SKILLS.length,resumePreview:[62,88,74,91,55,80,68,40],
+      scrollToResults:()=>{const sn=this.rSnapRef.current,r=this.rResRef.current;if(sn&&r)sn.scrollTo({top:r.offsetTop,behavior:'smooth'});},practiceTarget:this.go('setup'),
+      ats,atsNote:ats>=75?`Likely to pass a keyword screen for ${job.title}.`:`Below the typical screen-in line for ${job.title}. Adding the missing skills you actually have would raise it.`,
+      skills,skillCounts:{have:cnt('Have'),implied:cnt('Implied'),missing:cnt('Missing')},bulletCount:BULLETS.length,
+      bullets:BULLETS.map(b=>({...b,cells:cells(b.score,5,ACC,OFF)})),
+      ctxTitle:`${job.title} · ${job.company}`,presets,sliders,personaName,personaLine,personaTags,
+      startLabel:isPro?'Start interview':'Start interview · Pro',startInterview:()=>{if(!isPro)return this.setState({upgradeOpen:true});this.pendingLive=true;this.pendingSmooth=true;this.flushLive();},
+      headerRef:this.headerRef,snapRef:this.snapRef,liveRef:this.liveRef,hdrH:s.hdrH,isLightTheme:!dark,orbBlend:dark?'screen':'multiply',
+      streamText:(()=>{if(!s.liveOn)return '';const L=s.live;let t='';LINES.slice(0,L.line+1).forEach(ln=>{if(ln.who==='ai')t=ln.t;});return t;})(),
+      onSnapScroll:e=>{const sn=e.currentTarget,lv=this.liveRef.current;if(!lv)return;const inLive=sn.scrollTop>=lv.offsetTop-sn.clientHeight*0.35;if(inLive&&!this.state.liveOn&&this.state.auth==='pro')this.beginLive();else if(!inLive&&this.state.liveOn){this.stopLive();this.setState({liveOn:false});}},
+      waitColors:['#d95b56','#ba5046','#ffa24c','#ffe0b3','#f43f5e','#f43f5e','#f97316'],
+      thinkColors:['#84cc16','#eab308','#84cc16','#84cc16','#06b6d4','#84cc16','#84cc16'],
+      speakColors:['#a855f7','#3b82f6','#3b82f6','#6366f1','#6366f1','#a855f7','#7c3aed'],
+      ...(()=>{const L=s.live,cur=LINES[L.line],talking=cur&&L.ch<cur.t.length;const auto=!s.liveOn?'waiting':talking?(cur.who==='ai'?'speaking':'waiting'):'thinking';const v=s.voiceOverride==='auto'?auto:s.voiceOverride;
+        return {opWait:v==='waiting'?1:0,opThink:v==='thinking'?1:0,opSpeak:v==='speaking'?1:0,voiceLabel:{waiting:'Listening',thinking:'Thinking',speaking:'Interviewer speaking'}[v],
+          voiceOpts:[['auto','Auto'],['waiting','Listening'],['thinking','Thinking'],['speaking','Speaking']].map(([k,l])=>({label:l,on:s.voiceOverride===k,onChange:()=>this.setState({voiceOverride:k})}))};})(),
+      waveRef:this.waveRef,transcriptRef:this.transcriptRef,transcript,rubric,fillerLive,speaker,qLabel:`Question ${qn} of 5`,
+      timer:`${String(Math.floor(L.sec/60)).padStart(2,'0')}:${String(L.sec%60).padStart(2,'0')}`,
+      muteLabel:L.muted?'Unmute':'Mute',micOn:!L.muted,micOff:!!L.muted,toggleMute:()=>this.setState(st=>({live:{...st.live,muted:!st.live.muted}})),restartLive:()=>{this.startLive();this.setState({liveOn:true});},
+      fillers:[{word:'like',n:5,pct:100},{word:'um',n:4,pct:80},{word:'basically',n:2,pct:40}],
+      criteria:RUBRIC.map(r=>({name:r.name,cells:cells(r.final,4,ACC,FAINT)})),
+      answers:ANSWERS.map((a,i)=>({...a,n:i+1,open:s.openAns===i,onToggle:()=>this.setState(st=>({openAns:st.openAns===i?-1:i}))})),
+      practice:PRACTICE.map((p,i)=>({...p,n:i+1})),
+      profiles:PROFILES.map((p,i)=>({...p,on:s.profile===i,border:s.profile===i?ACC:'var(--color-divider)',onChange:()=>this.setState({profile:i})})),
+      planLine:isPro?'Pro · $8/month':'Free · fixed keyword ATS check and job search.',
+      themeOpts:[['system','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>({label:l,on:s.themePref===k,onChange:()=>this.setState({themePref:k})})),
+      deleteLine:s.deleted?'Your data was deleted.':'Resumes, transcripts, debriefs, saved jobs and profiles.',
+      openDelete:()=>this.setState({deleteOpen:true}),confirmDelete:()=>this.setState({deleteOpen:false,deleted:true,saved:{},rStage:'empty'}),
+    };
+  }
+}
+</script>
+</body>
+</html>
