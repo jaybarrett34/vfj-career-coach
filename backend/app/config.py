@@ -3,6 +3,7 @@
 The Settings object is server-only: never return it (or any field of it) from a route.
 """
 
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -14,6 +15,24 @@ ROOT = Path(__file__).resolve().parents[2]  # repo root (holds .env.local)
 
 def _split(v: str | None) -> list[str]:
     return [s for s in (v or "").replace("\n", ",").replace(" ", ",").split(",") if s]
+
+
+def parse_team_accounts(raw: str | None) -> tuple[list[tuple[str, str, str]], list[str]]:
+    """TEAM_ACCOUNTS → ([(username, scrypt_hash, tier)], [skipped labels]). Tolerates how values get pasted into a
+    dashboard: surrounding quotes, newlines/semicolons/spaces between entries, spaces around ':', upper-case names."""
+    ok: list[tuple[str, str, str]] = []
+    bad: list[str] = []
+    raw = re.sub(r"\s*:\s*", ":", raw or "")  # "alex : hash : pro" → "alex:hash:pro" before splitting on spaces
+    for chunk in raw.replace("\n", ",").replace(";", ",").replace(" ", ",").split(","):
+        e = chunk.strip().strip("'\"`").strip()
+        if not e:
+            continue
+        parts = [p.strip() for p in e.split(":")]
+        if len(parts) == 3 and parts[1].startswith("scrypt$") and parts[2].lower() in ("free", "pro") and parts[0]:
+            ok.append((parts[0].lower(), parts[1], parts[2].lower()))
+        else:
+            bad.append(parts[0][:24] if len(parts) > 1 else "(unparseable entry)")  # never log the hash itself
+    return ok, bad
 
 
 class Settings(BaseSettings):
@@ -133,7 +152,7 @@ class Settings(BaseSettings):
     def managed_usernames(self) -> set[str]:
         """Accounts whose plan/password are managed server-side (shared seeds + team)."""
         names = {x.split(":")[0] for x in self.seed_accounts.split(",") if x.count(":") == 2}
-        return names | {e.split(":")[0].strip().lower() for e in self.team_accounts.split(",") if e.count(":") == 2}
+        return names | {u for u, _, _ in parse_team_accounts(self.team_accounts)[0]}
 
     def keys_for(self, purpose: str) -> list[str]:
         own = _split(getattr(self, f"gemini_keys_{purpose.lower()}", ""))

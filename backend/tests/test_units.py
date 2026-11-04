@@ -97,3 +97,15 @@ def test_vector_top_k():
         rows.append(o)
     hits = top_k([1, 0, 0], rows, k=2)
     assert hits[0][1] is rows[0] and hits[1][1] is rows[2]
+
+
+def test_team_accounts_tolerates_pasted_formats():
+    from app.config import parse_team_accounts
+
+    h = "scrypt$16384$8$1$aa$bb"
+    for raw in (f"Alex:{h}:pro", f'"alex:{h}:pro"', f"'alex:{h}:PRO'", f"alex : {h} : pro",
+                f"x:{h}:pro\nalex:{h}:pro", f"x:{h}:pro, alex:{h}:pro", f"x:{h}:pro;alex:{h}:pro"):
+        ok, bad = parse_team_accounts(raw)
+        assert ("alex", h, "pro") in ok and not bad, raw
+    ok, bad = parse_team_accounts(f"alex:plaintext:pro,bob:{h}:gold")
+    assert not ok and bad == ["alex", "bob"]

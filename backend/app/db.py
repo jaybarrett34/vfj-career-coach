@@ -80,15 +80,19 @@ def _seed_accounts() -> None:
 def _sync_team_accounts(db: Session) -> None:
     """TEAM_ACCOUNTS (Vercel env, Sensitive): create or update each team account from its scrypt hash.
     The environment is the source of truth, so rotating a hash in the dashboard rotates the password."""
+    import logging
+
     from sqlalchemy import select
 
+    from app.config import parse_team_accounts
     from app.models import User
 
-    for entry in [e.strip() for e in get_settings().team_accounts.split(",") if e.strip()]:
-        parts = entry.split(":")
-        if len(parts) != 3 or not parts[1].startswith("scrypt$") or parts[2] not in ("free", "pro"):
-            continue  # malformed entries are ignored (never a plain-text password)
-        username, pw_hash, tier = parts[0].strip().lower(), parts[1], parts[2]
+    entries, skipped = parse_team_accounts(get_settings().team_accounts)
+    if skipped:  # malformed entries are ignored (never a plain-text password); say which, without the hash
+        logging.getLogger("vfj.db").warning("TEAM_ACCOUNTS: skipped malformed entries: %s", ", ".join(skipped))
+    if entries:
+        logging.getLogger("vfj.db").info("TEAM_ACCOUNTS: syncing %s", ", ".join(e[0] for e in entries))
+    for username, pw_hash, tier in entries:
         u = db.scalar(select(User).where(User.username == username))
         if not u:
             u = User(kind="user", username=username, name=username)
