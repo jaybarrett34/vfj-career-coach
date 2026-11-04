@@ -114,6 +114,14 @@ def cleanup(authorization: str = Header(""), db: Session = Depends(get_db)):
 # ── health ───────────────────────────────────────────────────────────────────
 
 
+def _team_status(s) -> dict:
+    """Counts only (no usernames): lets the owner confirm TEAM_ACCOUNTS parsed after a deploy."""
+    from app.config import parse_team_accounts
+
+    ok, bad = parse_team_accounts(s.team_accounts)
+    return {"valid": len(ok), "skipped": len(bad)}
+
+
 @router.get("/health")
 def health(db: Session = Depends(get_db)):
     s = get_settings()
@@ -130,6 +138,7 @@ def health(db: Session = Depends(get_db)):
                "ephemeral": url.startswith("sqlite:////tmp")},
         "keys": {p: get_pool(p).status() for p in ("TEXT", "EMBED", "LIVE")},
         "models_cooling": model_health(),
+        "team_accounts": _team_status(s),
         "ratelimit": "upstash" if s.upstash_redis_rest_url else "memory",
         "jobs_cached": db.scalar(select(func.count()).select_from(Job)) if db_ok else None,
     }

@@ -17,6 +17,17 @@ def _split(v: str | None) -> list[str]:
     return [s for s in (v or "").replace("\n", ",").replace(" ", ",").split(",") if s]
 
 
+def _valid_scrypt(h: str) -> bool:
+    """scrypt$n$r$p$salt_hex$hash_hex exactly as app.security.passwords writes it (catches $-expansion damage)."""
+    f = h.split("$")
+    if len(f) != 6 or f[0] != "scrypt" or not all(x.isdigit() for x in f[1:4]):
+        return False
+    try:
+        return len(bytes.fromhex(f[4])) == 16 and len(bytes.fromhex(f[5])) == 32
+    except ValueError:
+        return False
+
+
 def parse_team_accounts(raw: str | None) -> tuple[list[tuple[str, str, str]], list[str]]:
     """TEAM_ACCOUNTS → ([(username, scrypt_hash, tier)], [skipped labels]). Tolerates how values get pasted into a
     dashboard: surrounding quotes, newlines/semicolons/spaces between entries, spaces around ':', upper-case names."""
@@ -28,10 +39,15 @@ def parse_team_accounts(raw: str | None) -> tuple[list[tuple[str, str, str]], li
         if not e:
             continue
         parts = [p.strip() for p in e.split(":")]
-        if len(parts) == 3 and parts[1].startswith("scrypt$") and parts[2].lower() in ("free", "pro") and parts[0]:
-            ok.append((parts[0].lower(), parts[1], parts[2].lower()))
+        name = parts[0][:24] if len(parts) > 1 and parts[0] else "(unparseable entry)"  # never log the hash itself
+        if len(parts) != 3 or not parts[0]:
+            bad.append(f"{name} (needs user:hash:tier)")
+        elif parts[2].lower() not in ("free", "pro"):
+            bad.append(f"{name} (tier must be free or pro)")
+        elif not _valid_scrypt(parts[1]):
+            bad.append(f"{name} (hash damaged: copy the whole scrypt$... value again)")
         else:
-            bad.append(parts[0][:24] if len(parts) > 1 else "(unparseable entry)")  # never log the hash itself
+            ok.append((parts[0].lower(), parts[1], parts[2].lower()))
     return ok, bad
 
 

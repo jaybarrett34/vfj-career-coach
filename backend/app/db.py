@@ -56,9 +56,7 @@ def _seed_accounts() -> None:
     from app.security.passwords import hash_password
 
     spec = [x.split(":") for x in get_settings().seed_accounts.split(",") if x.count(":") == 2]
-    if not spec:
-        return
-    with SessionLocal() as db:
+    with SessionLocal() as db:  # always runs: team accounts sync even when the shared seeds are turned off
         for username, password, tier in spec:
             existing = db.scalar(select(User).where(User.username == username))
             if existing:  # shared demo accounts are pinned to their plan on every start

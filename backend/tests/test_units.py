@@ -102,10 +102,27 @@ def test_vector_top_k():
 def test_team_accounts_tolerates_pasted_formats():
     from app.config import parse_team_accounts
 
-    h = "scrypt$16384$8$1$aa$bb"
+    h = "scrypt$16384$8$1$" + "ab" * 16 + "$" + "cd" * 32
     for raw in (f"Alex:{h}:pro", f'"alex:{h}:pro"', f"'alex:{h}:PRO'", f"alex : {h} : pro",
                 f"x:{h}:pro\nalex:{h}:pro", f"x:{h}:pro, alex:{h}:pro", f"x:{h}:pro;alex:{h}:pro"):
         ok, bad = parse_team_accounts(raw)
         assert ("alex", h, "pro") in ok and not bad, raw
-    ok, bad = parse_team_accounts(f"alex:plaintext:pro,bob:{h}:gold")
-    assert not ok and bad == ["alex", "bob"]
+    ok, bad = parse_team_accounts(f"alex:plaintext:pro,bob:{h}:gold,cy:scrypt6384{h[12:]}:pro,dee:{h.replace('$8$1', '')}:pro")
+    assert not ok and [b.split()[0] for b in bad] == ["alex", "bob", "cy", "dee"]
+
+
+def test_console_entry_logs_in(client, monkeypatch, capsys):
+    """The exact line `app.cli team-entry` prints, put in TEAM_ACCOUNTS, must sign in with that password."""
+    from app import cli, db
+    from app.config import get_settings
+
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt="": "Corr3ct-horse-77")
+    cli.main(["team-entry", "Teammate1", "pro"])
+    line = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("teammate1:"))
+    monkeypatch.setenv("TEAM_ACCOUNTS", f'"{line}"')
+    get_settings.cache_clear()
+    db._ready = False
+    db.init_db()
+    r = client.post("/api/auth/login", json={"username": "Teammate1", "password": "Corr3ct-horse-77"})
+    assert r.status_code == 200 and r.json()["tier"] == "pro"
+    assert client.post("/api/auth/login", json={"username": "teammate1", "password": "wrong-one-99"}).status_code == 401
