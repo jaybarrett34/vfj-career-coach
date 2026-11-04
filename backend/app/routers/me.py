@@ -45,6 +45,8 @@ def me(db: Session = Depends(get_db), v: Viewer = Depends(get_viewer)):
     return {
         "tier": v.tier, "kind": v.kind, "features": sorted(v.features),
         "email": u.email if u else None, "name": u.name if u else None,
+        "createdAt": u.created_at if u and u.kind == "user" else None,
+        "sharedDemo": bool(u and u.username in {x.split(":")[0] for x in get_settings().seed_accounts.split(",") if x.count(":") == 2}),
         "tierSource": u.tier_source if u else None, "expiresAt": u.expires_at if u and u.kind == "guest" else None, "username": u.username if u else None,
         "activeProfile": _profile_out(p) if p else None,
         "billing": get_settings().billing_provider,
@@ -168,11 +170,19 @@ def delete_profile(pid: str, db: Session = Depends(get_db), v: Viewer = Depends(
 
 
 @router.get("/debrief")
-def debrief(db: Session = Depends(get_db), v: Viewer = Depends(require_account)):
+def debrief(interview_id: str | None = None, db: Session = Depends(get_db), v: Viewer = Depends(require_account)):
     uid = v.user_id
     pid = active_profile_id(db, uid)
-    sess = db.scalar(select(InterviewSession).where(scoped(InterviewSession, uid, pid), InterviewSession.status == "scored")
-                     .order_by(InterviewSession.started_at.desc()).limit(1))
+    scored = list(db.scalars(select(InterviewSession).where(scoped(InterviewSession, uid, pid), InterviewSession.status == "scored")
+                             .order_by(InterviewSession.started_at.desc()).limit(30)))
+    sess = next((x for x in scored if x.id == interview_id), None) if interview_id else (scored[0] if scored else None)
+    history = []
+    for x in scored:
+        sc = db.get(InterviewScore, x.id)
+        job = db.get(Job, x.job_id) if x.job_id else None
+        history.append({"id": x.id, "startedAt": x.started_at, "persona": (x.persona or {}).get("name", ""),
+                        "job": f"{job.title} · {job.company}" if job else "General interview", "mode": x.mode,
+                        "overall": sc.overall if sc else None, "durationS": sc.duration_s if sc else None})
     rep = db.scalar(select(MatchReport).where(scoped(MatchReport, uid, pid)).order_by(MatchReport.created_at.desc()).limit(1))
     saved_ids = list(db.scalars(select(SavedJob.job_id).where(SavedJob.user_id == uid)))
     saved = len(saved_ids)
@@ -201,6 +211,8 @@ def debrief(db: Session = Depends(get_db), v: Viewer = Depends(require_account))
                    "skills": rep.report.get("skills", []), "breakdown": rep.report.get("breakdown", []),
                    "bullets": rep.report.get("bullets", []), "terms": rep.report.get("terms", [])} if rep else None,
         "jobs": {"saved": saved, "savedJobs": saved_jobs, "shortlist": shortlist},
+        "interviews": history if v.can("debrief.interview") else [{"id": h["id"], "startedAt": h["startedAt"]} for h in history],
+        "selectedInterview": sess.id if sess else None,
     }
 
 
@@ -215,7 +227,7 @@ _summary_cache: dict[str, dict] = {}
 @router.post("/debrief/summary")
 def coach_summary(db: Session = Depends(get_db), v: Viewer = Depends(require_account)):
     """AI coach: reads the whole debrief (resume review, interview, job shortlist) and writes a short plan."""
-    d = debrief(db, v)
+    d = debrief(None, db, v)
     facts = []
     if d["resume"]:
         r = d["resume"]

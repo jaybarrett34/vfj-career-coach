@@ -20,7 +20,7 @@ def test_stripe_webhook_sets_pro_and_dedupes(client, monkeypatch):
     monkeypatch.setattr(s, "stripe_secret_key", "sk_test_dummy")
     monkeypatch.setattr(s, "stripe_price_id", "price_dummy")
     monkeypatch.setattr(s, "stripe_webhook_secret", "whsec_test_123")
-    client.post("/api/auth/signup", json={"username": "payer", "password": "pw1"})
+    client.post("/api/auth/signup", json={"username": "payer", "password": "Str0ng-enough"})
     from sqlalchemy import select
 
     from app.db import session_scope
@@ -63,7 +63,7 @@ def test_stripe_full_lifecycle_via_webhooks(client, monkeypatch):
     for k, v in {"billing_provider": "stripe", "stripe_secret_key": "sk_test_dummy", "stripe_price_id": "price_dummy",
                  "stripe_webhook_secret": "whsec_test_123"}.items():
         monkeypatch.setattr(s, k, v)
-    client.post("/api/auth/signup", json={"username": "lifecycle", "password": "pw1"})
+    client.post("/api/auth/signup", json={"username": "lifecycle", "password": "Str0ng-enough"})
     from sqlalchemy import select
 
     from app.db import session_scope

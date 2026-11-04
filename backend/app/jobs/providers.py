@@ -13,7 +13,7 @@ from datetime import datetime
 import httpx
 
 log = logging.getLogger("vfj.jobs")
-UA = {"User-Agent": "Mozilla/5.0 (VFJ career coach; class project)"}
+UA = {"User-Agent": "Mozilla/5.0 (VFJ career coach)"}
 TIMEOUT = httpx.Timeout(6.0, connect=3.0)
 
 

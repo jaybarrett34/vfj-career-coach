@@ -2,7 +2,7 @@
    nothing to license (royalty-free by construction) and every sound shares one clock and one key.
    - click()        soft wooden tick for buttons / links / toggles
    - swoosh(dir)    filtered-noise sweep for the carousel ('in' = lift card, 'out' = put it back)
-   - chord(name)    low felt-piano voicings in D major, quantized to a 72 bpm grid so sequences move together
+   - chord(name)    low felt-piano voicings in D major (mock interview only), quantized to a 72 bpm grid
    Off switch persists in localStorage. Audio starts only after the first user gesture (browser policy). */
 (function () {
   'use strict';
@@ -94,7 +94,6 @@
     listening: { notes: [40, 47, 55, 62, 66], roll: 0.05, vel: 0.55, len: 3.0 },   // Em9     (your turn)
     thinking:  { notes: [35, 42, 50, 57, 61], roll: 0.06, vel: 0.5,  len: 3.2 },   // Bm9     (interviewer thinking)
     speaking:  { notes: [43, 50, 59, 66, 69], roll: 0.04, vel: 0.45, len: 2.6 },   // Gmaj9   (interviewer speaks)
-    mode:      { notes: [50, 57, 62],         roll: 0.05, vel: 0.5,  len: 1.8 },   // D5 open (mode switch)
     warn:      { notes: [45, 52, 57, 62],     roll: 0.09, vel: 0.6,  len: 3.0 },   // Asus4   (one minute left)
     end:       { seq: [[[45, 52, 59, 62], 0], [[38, 45, 54, 57, 61], 2]], vel: 0.8, len: 4.6 }, // Asus → Dmaj7 cadence
   };

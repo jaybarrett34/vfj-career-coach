@@ -69,6 +69,7 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
     login: (username, password, remember) => post('/api/auth/login', { username, password, remember: !!remember }),
     signup: (username, password, remember) => post('/api/auth/signup', { username, password, remember: !!remember }),
     logoutAll: () => post('/api/auth/logout-all'),
+    changePassword: (current, next) => post('/api/auth/password', { current, new: next }),
     logout: () => post('/api/auth/logout'),
     checkout: () => post('/api/billing/checkout'),
     portal: () => post('/api/billing/portal'),
@@ -91,7 +92,7 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
 
     uploadResume: (file, text) => { const fd = new FormData(); if (file) fd.append('file', file); else fd.append('text', text || SAMPLE_RESUME); return req('POST', '/api/resumes', fd); },
     match: (body, onEvent) => sse('/api/resume/match', body, onEvent),
-    debrief: () => get('/api/debrief'),
+    debrief: id => get('/api/debrief' + (id ? '?interview_id=' + encodeURIComponent(id) : '')),
     cv: () => get('/api/cv'),
     addEntry: body => post('/api/cv/entries', body),
     removeCvItem: id => del('/api/resumes/' + encodeURIComponent(id)),
@@ -119,6 +120,8 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
   const WORKLET = "class Cap extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('cap',Cap)";
   const b64 = i16 => { let s = ''; const b = new Uint8Array(i16.buffer); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
   const unb64 = s => { const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return new Int16Array(b.buffer); };
+
+  const DONE_RE = /(interview is (now )?(complete|over|finished|concluded)|that (concludes|wraps up) (our|the|this) interview|end of (our|the|this) interview)/i;
 
   function voice(cb) {
     const S = { seq: 0, pending: [], aiLine: '', aiShown: 0, youLine: '', aiDone: true, userSpoke: false, lastIn: 0, muted: false, handle: null, sources: [], nextT: 0, ending: false, sec: 0 };
@@ -166,7 +169,14 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
         }
         for (const p of (sc.modelTurn && sc.modelTurn.parts) || []) if (p.inlineData && p.inlineData.data) { if (S.mark && !window.__vfjVoiceTimings.firstAudio) S.mark('firstAudio'); play(p.inlineData.data); }
         if (sc.interrupted) stopAudio();
-        if ((sc.turnComplete || sc.interrupted) && !S.aiDone) { caption(true); pushTurn('ai', S.aiLine); S.aiDone = true; }
+        if ((sc.turnComplete || sc.interrupted) && !S.aiDone) {
+          caption(true); pushTurn('ai', S.aiLine); S.aiDone = true;
+          if (sc.turnComplete && DONE_RE.test(S.aiLine) && !S.closing) {  // all planned questions asked → let it finish speaking, then end
+            S.closing = true;
+            const wait = () => { if (S.ending) return; if (S.out && S.nextT > S.out.currentTime) return setTimeout(wait, 250); setTimeout(() => emit('onComplete'), 600); };
+            wait();
+          }
+        }
       };
       ws.onclose = e => { if (!S.ending && S.ws === ws && e.code !== 1000) emit('onError', 'Voice connection closed (' + (e.reason || e.code) + ').'); };
     }

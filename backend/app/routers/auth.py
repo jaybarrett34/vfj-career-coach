@@ -148,14 +148,31 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
 
 class SignupIn(BaseModel):
     username: str = Field(min_length=3, max_length=40, pattern=r"^[A-Za-z0-9_.-]+$")
-    password: str = Field(min_length=3, max_length=200)
+    password: str = Field(min_length=8, max_length=200)
     remember: bool = False
+
+
+RESERVED = {"admin", "root", "support", "system", "vfj", "staff", "help", "billing", "api"}
+COMMON = {"password", "password1", "12345678", "123456789", "1234567890", "qwerty123", "iloveyou", "letmein1",
+          "11111111", "00000000", "abc12345", "password123", "welcome1", "admin123", "qwertyui", "sunshine"}
+
+
+def _check_new_account(username: str, password: str) -> None:
+    from app.config import get_settings
+
+    seeded = {x.split(":")[0] for x in get_settings().seed_accounts.split(",") if x.count(":") == 2}
+    if username in RESERVED or username in seeded:
+        raise HTTPException(422, "That username is reserved. Pick another.")
+    pw = password.lower()
+    if pw in COMMON or username in pw or len(set(password)) < 4:
+        raise HTTPException(422, "Pick a stronger password: 8+ characters, not common, and not containing your username.")
 
 
 @router.post("/signup")
 def signup(body: SignupIn, request: Request, response: Response, db: Session = Depends(get_db), viewer=Depends(get_viewer)):
     ratelimit.hit(request, "auth.login", viewer.tier, viewer.user_id)
     username = body.username.strip().lower()
+    _check_new_account(username, body.password)
     if db.scalar(select(User).where(User.username == username)):
         raise HTTPException(409, "That username is taken.")
     user = User(kind="user", username=username, name=username, password_hash=hash_password(body.password), tier="free")
@@ -172,6 +189,39 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     revoke_current(db, request)
     clear_cookie(response)
     return {"ok": True}
+
+
+class PasswordIn(BaseModel):
+    current: str = Field(min_length=1, max_length=200)
+    new: str = Field(min_length=8, max_length=200)
+
+
+@router.post("/password")
+def change_password(body: PasswordIn, request: Request, response: Response, db: Session = Depends(get_db),
+                    viewer=Depends(get_viewer)):
+    """Change password: needs the current one; every other session is signed out, this one gets a fresh token."""
+    ratelimit.hit(request, "auth.login", viewer.tier, viewer.user_id)
+    user = viewer.user
+    if not user or user.kind != "user" or not user.password_hash:
+        raise HTTPException(401, "Log in first.")
+    if _seeded_name(user.username):
+        raise HTTPException(409, "Shared demo accounts can't change their password.")
+    if not verify_password(body.current, user.password_hash):
+        raise HTTPException(403, "Your current password is incorrect.")
+    pw = body.new.lower()
+    if pw in COMMON or (user.username or "") in pw or len(set(body.new)) < 4 or body.new == body.current:
+        raise HTTPException(422, "Pick a stronger new password: 8+ characters, not common, different from the old one.")
+    db_user = db.get(User, user.id)
+    db_user.password_hash = hash_password(body.new)
+    revoke_all(db, user.id)
+    issue_session(db, response, db_user, remember=True)
+    return {"ok": True}
+
+
+def _seeded_name(username: str | None) -> bool:
+    from app.config import get_settings
+
+    return bool(username) and username in {x.split(":")[0] for x in get_settings().seed_accounts.split(",") if x.count(":") == 2}
 
 
 @router.post("/logout-all")

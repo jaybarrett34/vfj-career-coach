@@ -8,7 +8,8 @@ os.environ.update({
     "DATABASE_URL": f"sqlite:///{_db}", "VERCEL_ENV": "development", "GEMINI_API_KEYS": "",
     "GEMINI_KEYS_TEXT": "", "GEMINI_KEYS_EMBED": "", "GEMINI_KEYS_LIVE": "",
     "SEED_ACCOUNTS": "free:123:free,demo:123:pro", "CRON_SECRET": "cron-secret", "APP_ORIGIN": "http://testserver",
-    "UPSTASH_REDIS_REST_URL": "", "RESEND_API_KEY": "", "BILLING_PROVIDER": "stub", "STRIPE_SECRET_KEY": "",
+    "UPSTASH_REDIS_REST_URL": "", "RESEND_API_KEY": "", "BILLING_PROVIDER": "stub",  # tests exercise the demo billing lifecycle; prod default is "disabled"
+    "STRIPE_SECRET_KEY": "",
 })
 
 import pytest  # noqa: E402

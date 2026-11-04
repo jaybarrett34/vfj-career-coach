@@ -72,28 +72,48 @@ with sync_playwright() as p:
     timings = page.evaluate("() => window.__vfjVoiceTimings || {}")
     log(f"startup timings (ms from click): {timings}")
 
-    end_btn = page.get_by_role("button", name="End and get debrief")
-    log(f"end button visible: {end_btn.is_visible()}")
-    end_btn.click()
-    log("clicked End and get debrief")
+    status_seen: list[str] = []
+    auto_ended = False
+    t_wait = time.time()
+    while time.time() - t_wait < 150:  # wait for the interviewer to close the interview by itself
+        stx = page.evaluate("() => (document.querySelector('.vfj-dots') || {}).innerText || ''")
+        if stx and (not status_seen or status_seen[-1] != stx):
+            status_seen.append(stx)
+            log(f"status line → {stx}")
+        s = page.evaluate("id => fetch('/api/interview/sessions/' + id + '/summary', {credentials: 'same-origin'}).then(r => r.json())", sid)
+        for tn in s.get("turns", [])[len(turns):]:
+            turns.append(tn)
+            log(f"turn {tn['seq']} {tn['who']:4}: {tn['text'][:110]}")
+        if any("/complete" in c for c in calls):
+            auto_ended = True
+            log("interview ended automatically")
+            break
+        page.wait_for_timeout(1000)
+    if not auto_ended:
+        log("no auto-end; clicking End and get debrief")
+        page.get_by_role("button", name="End and get debrief").click()
     score = None
     for _ in range(40):
         page.wait_for_timeout(1500)
-        if any("/complete" in c for c in calls):
-            s = page.evaluate("id => fetch('/api/interview/sessions/' + id + '/summary', {credentials: 'same-origin'}).then(r => r.json())", sid)
-            if s.get("status") == "scored":
-                score = s
-                break
+        s = page.evaluate("id => fetch('/api/interview/sessions/' + id + '/summary', {credentials: 'same-origin'}).then(r => r.json())", sid)
+        if s.get("status") == "scored":
+            score = s
+            break
+    page.wait_for_timeout(1500)
+    wrap_visible = page.evaluate("""() => { const w = document.getElementById('iv-wrap'); if (!w) return false;
+        const r = w.getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.bottom > 0; }""")
     log(f"interview calls: {calls}")
-    on_debrief = page.evaluate("() => !!document.querySelector('#db-interview')")
     if score:
-        log(f"scored: overall {score['score']['overall']} · wrap {[w['k'] + '=' + w['v'] for w in score['wrap']]} · debrief shown: {on_debrief}")
+        log(f"scored: overall {score['score']['overall']} · wrap {[w['k'] + '=' + w['v'] for w in score['wrap']]}")
+    log(f"wrap-up scrolled into view: {wrap_visible}")
     browser.close()
     got_user, got_followup = bool(users), bool(users) and len(ais) >= 2
     print("\nRESULT")
     print(f"  orb states seen        : {sorted(seen_states)}")
     print(f"  your answer transcribed: {got_user}")
     print(f"  interviewer followed up: {got_followup}")
-    print(f"  scored + debrief       : {bool(score)} / {on_debrief}")
+    print(f"  status line seen       : {status_seen}")
+    print(f"  ended automatically    : {auto_ended}")
+    print(f"  scored + wrap-up shown : {bool(score)} / {wrap_visible}")
     print(f"  page errors            : {errors[:5] or 'none'}")
-    sys.exit(0 if (got_user and got_followup and score and on_debrief and not errors) else 1)
+    sys.exit(0 if (got_user and got_followup and score and auto_ended and wrap_visible and not errors) else 1)

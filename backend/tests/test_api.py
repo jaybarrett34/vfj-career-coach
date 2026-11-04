@@ -132,11 +132,11 @@ def test_cron_requires_secret(client):
 
 
 def test_signup_then_login(client):
-    r = client.post("/api/auth/signup", json={"username": "NewStudent", "password": "pw1"})
+    r = client.post("/api/auth/signup", json={"username": "NewStudent", "password": "Tr1cky-pass"})
     assert r.status_code == 200 and r.json()["tier"] == "free"
-    assert client.post("/api/auth/signup", json={"username": "newstudent", "password": "x12"}).status_code == 409
+    assert client.post("/api/auth/signup", json={"username": "newstudent", "password": "Other-pass9"}).status_code == 409
     client.post("/api/auth/logout")
-    assert client.post("/api/auth/login", json={"username": "newstudent", "password": "pw1"}).json()["tier"] == "free"
+    assert client.post("/api/auth/login", json={"username": "newstudent", "password": "Tr1cky-pass"}).json()["tier"] == "free"
 
 
 def test_debrief_has_job_shortlist_and_feed(client):
@@ -201,7 +201,7 @@ def test_profiles_add_remove_and_suggestions(client):
 
 
 def test_billing_overview_upgrade_cancel_resume(client):
-    client.post("/api/auth/signup", json={"username": "billme", "password": "pw1"})
+    client.post("/api/auth/signup", json={"username": "billme", "password": "Str0ng-enough"})
     o = client.get("/api/billing").json()
     assert o["tier"] == "free" and o["provider"] == "stub" and o["history"] == []
     client.post("/api/billing/checkout")
@@ -267,3 +267,48 @@ def test_shared_demo_accounts_cannot_change_plan(client):
     r = client.post("/api/billing/checkout")
     assert r.status_code == 409 and "fixed plan" in r.json()["detail"]
     assert client.get("/api/me").json()["tier"] == "free"
+
+
+def test_signup_rules(client):
+    bad = [("admin", "Str0ng-enough"), ("demo", "Str0ng-enough"), ("alice", "password123"), ("alice", "alice-is-me1"), ("alice", "aaaaaaaa")]
+    for u, p in bad:
+        assert client.post("/api/auth/signup", json={"username": u, "password": p}).status_code == 422, (u, p)
+    assert client.post("/api/auth/signup", json={"username": "alice", "password": "short"}).status_code == 422
+
+
+def test_payments_disabled_by_default(client, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "billing_provider", "disabled")
+    client.post("/api/auth/signup", json={"username": "wantspro", "password": "Str0ng-enough"})
+    r = client.post("/api/billing/checkout")
+    assert r.status_code == 503 and "not been charged" in r.json()["detail"]
+    assert client.get("/api/me").json()["tier"] == "free"
+
+
+def test_admin_api_hidden_and_locked(client, monkeypatch):
+    assert client.get("/api/admin/users").status_code == 404  # off: no secret configured
+    from app.config import get_settings
+    secret = "s" * 40
+    monkeypatch.setattr(get_settings(), "admin_secret", secret)
+    assert client.get("/api/admin/users").status_code == 404  # no/incorrect bearer looks like a missing route
+    assert client.get("/api/admin/users", headers={"Authorization": "Bearer wrong"}).status_code == 404
+    h = {"Authorization": f"Bearer {secret}"}
+    r = client.post("/api/admin/users", headers=h, json={"username": "teammate", "password": "Group-mate-1", "tier": "pro"})
+    assert r.status_code == 200 and r.json()["created"] and r.json()["tier"] == "pro"
+    assert any(u["username"] == "teammate" for u in client.get("/api/admin/users", headers=h).json())
+    assert client.post("/api/auth/login", json={"username": "teammate", "password": "Group-mate-1"}).json()["tier"] == "pro"
+    assert "/api/admin/users" not in str(client.get("/api/openapi.json").json().get("paths", {}))
+    assert client.delete("/api/admin/users/teammate", headers=h).status_code == 200
+
+
+def test_change_password(client):
+    client.post("/api/auth/signup", json={"username": "pwchange", "password": "First-pass-1"})
+    assert client.post("/api/auth/password", json={"current": "wrong-one", "new": "Second-pass-2"}).status_code == 403
+    assert client.post("/api/auth/password", json={"current": "First-pass-1", "new": "password123"}).status_code == 422
+    assert client.post("/api/auth/password", json={"current": "First-pass-1", "new": "Second-pass-2"}).json()["ok"]
+    assert client.get("/api/me").json()["username"] == "pwchange"  # still signed in on this device
+    client.post("/api/auth/logout")
+    assert client.post("/api/auth/login", json={"username": "pwchange", "password": "First-pass-1"}).status_code == 401
+    assert client.post("/api/auth/login", json={"username": "pwchange", "password": "Second-pass-2"}).status_code == 200
+    client.post("/api/auth/login", json={"username": "demo", "password": "123"})
+    assert client.post("/api/auth/password", json={"current": "123", "new": "Another-pass-3"}).status_code == 409

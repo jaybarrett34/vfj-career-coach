@@ -62,7 +62,8 @@ class Settings(BaseSettings):
     email_from: str = "VFJ <noreply@localhost>"
     sentry_dsn: str = ""
     cron_secret: str = ""
-    billing_provider: str = "auto"  # auto (Stripe when keys are set, else demo) | stripe | stub
+    billing_provider: str = "disabled"  # disabled (checkout always errors) | auto (Stripe when keys set) | stripe | stub
+    admin_secret: str = ""  # enables /api/admin/* (dev account management) when set; >= 32 chars
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
     stripe_price_id: str = ""
@@ -88,8 +89,12 @@ class Settings(BaseSettings):
 
     # ── derived ──
     @property
+    def payments_disabled(self) -> bool:
+        return self.billing_provider == "disabled"
+
+    @property
     def stripe_on(self) -> bool:
-        if self.billing_provider == "stub":
+        if self.billing_provider in ("stub", "disabled"):
             return False
         return bool(self.stripe_secret_key and self.stripe_price_id)
 

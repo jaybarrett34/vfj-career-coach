@@ -28,17 +28,26 @@ Seeded accounts: `demo` / `123` (Pro) and `free` / `123` (Free).
 
 Tests: `cd backend && uv run pytest -q`. They run offline: AI and job sources are stubbed, Stripe webhooks are signed locally.
 
-## Billing (Stripe, test mode)
-Billing is real Stripe in **test mode** whenever `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` are set (`BILLING_PROVIDER=auto`). Without them it falls back to demo billing, which follows the same lifecycle with no card.
-- Hosted Checkout, plus a Customer Portal (update card, invoices, cancel at period end).
-- Webhooks: `checkout.session.completed`, `customer.subscription.*`, `invoice.paid`, `invoice.payment_failed`.
-- Monthly renewals are anchored to the start day (Jan 31 → Feb 28 → Mar 31). Cancel keeps Pro until the paid period ends.
+## Billing
+`BILLING_PROVIDER` controls checkout:
+- `disabled` (current default): the full upgrade flow is shown, but checkout always answers "Payments are temporarily unavailable. You have not been charged."
+- `auto`: real Stripe Checkout, Customer Portal and webhooks whenever `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` are set (test keys only).
 
-```bash
-cd backend && STRIPE_SECRET_KEY=sk_test_... uv run python scripts/stripe_setup.py https://your-domain
-stripe listen --forward-to localhost:8000/api/webhooks/stripe     # local webhooks (Stripe CLI)
-```
-Live keys are refused. Test card: `4242 4242 4242 4242`.
+Renewals are monthly, anchored to the start day (Jan 31 → Feb 28 → Mar 31). Cancel keeps Pro until the paid period ends. See `backend/scripts/stripe_setup.py` to set up Stripe.
+
+## Accounts
+- **Sign-up** creates Free accounts. Usernames are 3–40 characters `[a-z0-9_.-]`, and some names are reserved. Passwords need 8+ characters, can't be common, and can't contain the username.
+- **Settings:** change password (signs out other devices), sign out of all devices, export data, delete account.
+- **Pro dev accounts for teammates:** set `ADMIN_SECRET` (32+ random characters) in the Vercel dashboard as a Sensitive variable. The admin API answers 404 without it. Then:
+  ```bash
+  cd backend && VFJ_URL=https://your-domain ADMIN_SECRET=... uv run python scripts/admin.py create alex 'a-long-password' pro
+  uv run python scripts/admin.py list      # same env vars
+  ```
+  Remove `ADMIN_SECRET` when you're done.
+- **Shared seeded accounts** (`demo`/`123` Pro, `free`/`123` Free) have a fixed plan and password. Turn them off with `SEED_ACCOUNTS=` (set to empty).
+
+## Proving the voice interview
+`backend/tests/e2e/voice_live.py` drives the real UI in Chromium with a fake microphone (a WAV made with macOS `say`). It checks the greeting, the transcribed answer, the follow-up, the automatic end when the interviewer closes, scoring, and the wrap-up.
 
 ## Deploy (Vercel)
 `vercel.json` defines two services: `backend` (FastAPI, `/api/*`) and `web` (static). There's also a daily cron for cleanup, Simplify sync and subscription renewals.

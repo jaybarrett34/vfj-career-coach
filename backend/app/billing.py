@@ -162,6 +162,8 @@ def checkout(db: Session, user: User) -> dict:
         raise HTTPException(401, "Create an account first.")
     if _seeded(user):  # shared demo logins keep a fixed plan so one visitor can't change it for everyone
         raise HTTPException(409, "Shared demo accounts have a fixed plan. Sign up for your own account to try billing.")
+    if s.payments_disabled:  # checkout switched off: nothing can be charged
+        raise HTTPException(503, "Payments are temporarily unavailable. You have not been charged. Please try again later.")
     sub = current(db, user)
     if sub and sub.cancel_at_period_end:  # upgrading while a cancel is pending = undo the cancel
         return resume(db, user)
@@ -219,10 +221,10 @@ def resume(db: Session, user: User) -> dict:
 
 
 def portal(db: Session, user: User) -> dict:
-    """Stripe Customer Portal (payment methods, invoices). Demo billing has no portal."""
+    """Stripe Customer Portal (payment methods, invoices)."""
     s = get_settings()
     if not s.stripe_on or not user.stripe_customer_id:
-        raise HTTPException(409, "Demo billing has no payment portal; use Cancel on the billing page.")
+        raise HTTPException(409, "Use Cancel subscription on the Plan & billing page.")
     params = {"customer": user.stripe_customer_id, "return_url": f"{s.app_origin}/?billing=portal"}
     if s.stripe_portal_config_id:
         params["configuration"] = s.stripe_portal_config_id  # cancel-at-period-end + invoices + card update
@@ -289,7 +291,7 @@ def overview(db: Session, user: User) -> dict:
     return {
         "tier": "pro" if user.tier == "pro" else "free",
         "source": user.tier_source,  # none|stub|stripe|admin
-        "provider": "stripe" if s.stripe_on else "stub",
+        "provider": "disabled" if s.payments_disabled else ("stripe" if s.stripe_on else "stub"),
         "status": (sub.status if sub else ("included" if user.tier_source == "admin" else "none")),
         "renewsAt": sub.current_period_end if sub and not sub.cancel_at_period_end else None,
         "cancelAt": sub.current_period_end if sub and sub.cancel_at_period_end else None,
