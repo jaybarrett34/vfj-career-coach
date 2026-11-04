@@ -23,7 +23,6 @@ LIMITS: dict[str, tuple[dict[str, int], int]] = {
     "help.chat": ({"free": 30, "pro": 60}, 3600),
     "auth.login": ({"guest": 20, "free": 20, "pro": 20}, 3600),
     "auth.email": ({"guest": 5, "free": 5, "pro": 5}, 3600),
-    "admin": ({"pro": 30}, 3600),
 }
 
 

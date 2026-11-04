@@ -259,6 +259,15 @@ def run_agent(
 # ── Live API ephemeral tokens ────────────────────────────────────────────────
 
 
+# The interviewer reports progress and ends the interview through function calls (handled in the browser).
+LIVE_TOOLS = [{"function_declarations": [
+    {"name": "question_started", "description": "Call immediately before asking planned main question number n.",
+     "parameters": {"type": "OBJECT", "properties": {"n": {"type": "INTEGER", "description": "1-based question number"}}, "required": ["n"]}},
+    {"name": "end_interview", "description": "Call once the last planned question AND its follow-ups have been answered "
+     "(or the candidate asks to stop), right after thanking the candidate.", "parameters": {"type": "OBJECT", "properties": {}}},
+]}]
+
+
 def mint_live_token(*, system_prompt: str, voice: str | None = None) -> dict[str, Any]:
     """Single-use token locked to model + system prompt + transcription settings.
     The browser connects to the Live API with it; our real key never leaves the server."""
@@ -268,6 +277,7 @@ def mint_live_token(*, system_prompt: str, voice: str | None = None) -> dict[str
     last: BaseException | None = None
     for model in dict.fromkeys([s.gemini_model_live, s.gemini_model_live_fallback]):
         live_cfg: dict[str, Any] = {
+            "tools": LIVE_TOOLS,
             "response_modalities": ["AUDIO"],
             "system_instruction": system_prompt,
             "input_audio_transcription": {},
@@ -294,5 +304,5 @@ def mint_live_token(*, system_prompt: str, voice: str | None = None) -> dict[str
         except Exception as e:  # noqa: BLE001
             pool.report(key_id, e)
             last = e
-            log.warning("live token mint failed on %s (%s)", model, status_of(e))
+            log.warning("Live session setup failed for model %s (HTTP %s)", model, status_of(e))  # no secrets logged
     raise AIUnavailable("Could not mint a Live token") from last

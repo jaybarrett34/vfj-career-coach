@@ -1384,7 +1384,7 @@
     function postDesignMode(mode) {
       if (window.parent === window) return;
       try {
-        window.parent.postMessage({ type: "__dc_design_mode", mode }, "*");
+        window.parent.postMessage({ type: "__dc_design_mode", mode }, window.location.origin);  // never "*": same-origin hosts only
       } catch {
       }
     }
@@ -1862,7 +1862,7 @@
             propsMeta: r && r.propsMeta || null,
             preview: r && r.preview || null
           },
-          "*"
+          window.location.origin  // never "*": same-origin hosts only
         );
       } catch {
       }

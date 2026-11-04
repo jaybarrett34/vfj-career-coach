@@ -265,7 +265,7 @@ def test_stay_logged_in_cookie_and_sign_out_everywhere(client):
 def test_shared_demo_accounts_cannot_change_plan(client):
     client.post("/api/auth/login", json={"username": "free", "password": "123"})
     r = client.post("/api/billing/checkout")
-    assert r.status_code == 409 and "fixed plan" in r.json()["detail"]
+    assert r.status_code == 409 and "managed" in r.json()["detail"]
     assert client.get("/api/me").json()["tier"] == "free"
 
 
@@ -285,22 +285,6 @@ def test_payments_disabled_by_default(client, monkeypatch):
     assert client.get("/api/me").json()["tier"] == "free"
 
 
-def test_admin_api_hidden_and_locked(client, monkeypatch):
-    assert client.get("/api/admin/users").status_code == 404  # off: no secret configured
-    from app.config import get_settings
-    secret = "s" * 40
-    monkeypatch.setattr(get_settings(), "admin_secret", secret)
-    assert client.get("/api/admin/users").status_code == 404  # no/incorrect bearer looks like a missing route
-    assert client.get("/api/admin/users", headers={"Authorization": "Bearer wrong"}).status_code == 404
-    h = {"Authorization": f"Bearer {secret}"}
-    r = client.post("/api/admin/users", headers=h, json={"username": "teammate", "password": "Group-mate-1", "tier": "pro"})
-    assert r.status_code == 200 and r.json()["created"] and r.json()["tier"] == "pro"
-    assert any(u["username"] == "teammate" for u in client.get("/api/admin/users", headers=h).json())
-    assert client.post("/api/auth/login", json={"username": "teammate", "password": "Group-mate-1"}).json()["tier"] == "pro"
-    assert "/api/admin/users" not in str(client.get("/api/openapi.json").json().get("paths", {}))
-    assert client.delete("/api/admin/users/teammate", headers=h).status_code == 200
-
-
 def test_change_password(client):
     client.post("/api/auth/signup", json={"username": "pwchange", "password": "First-pass-1"})
     assert client.post("/api/auth/password", json={"current": "wrong-one", "new": "Second-pass-2"}).status_code == 403
@@ -312,3 +296,32 @@ def test_change_password(client):
     assert client.post("/api/auth/login", json={"username": "pwchange", "password": "Second-pass-2"}).status_code == 200
     client.post("/api/auth/login", json={"username": "demo", "password": "123"})
     assert client.post("/api/auth/password", json={"current": "123", "new": "Another-pass-3"}).status_code == 409
+
+
+def test_team_accounts_from_env_and_no_admin_http(client, monkeypatch):
+    from app import db as dbmod
+    from app.config import get_settings
+    from app.security.passwords import hash_password
+    assert client.get("/api/admin/users").status_code in (404, 405)  # no HTTP admin surface at all
+    entry = f"teammate1:{hash_password('Team-mate-pass1')}:pro,teammate2:{hash_password('Team-mate-pass2')}:free,bad:plaintext:pro"
+    monkeypatch.setattr(get_settings(), "team_accounts", entry)
+    with dbmod.SessionLocal() as db:
+        dbmod._sync_team_accounts(db)
+        db.commit()
+    assert client.post("/api/auth/login", json={"username": "teammate1", "password": "Team-mate-pass1"}).json()["tier"] == "pro"
+    assert client.post("/api/auth/login", json={"username": "bad", "password": "plaintext"}).status_code == 401  # plain text ignored
+    r = client.post("/api/auth/password", json={"current": "Team-mate-pass1", "new": "Changed-pass-9"})
+    assert r.status_code == 409 and "team admin" in r.json()["detail"]
+    assert client.post("/api/auth/signup", json={"username": "teammate2", "password": "Str0ng-enough"}).status_code == 422
+
+
+def test_cli_creates_lists_and_deletes(monkeypatch, capsys):
+    from app import cli
+    pw = iter(["Cli-made-pass1", "Cli-made-pass1"])
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt="": next(pw))
+    cli.main(["create-user", "groupmate", "pro"])
+    cli.main(["list-users"])
+    out = capsys.readouterr().out
+    assert "Created groupmate (pro)" in out and "groupmate" in out and "(managed)" in out
+    cli.main(["delete-user", "groupmate"])
+    assert "Deleted groupmate" in capsys.readouterr().out

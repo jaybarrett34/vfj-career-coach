@@ -1235,7 +1235,7 @@ class Component extends DCLogic {
     this.setState({liveOn:true,iv:{state:'thinking',caption:'',you:'',turns:[],sec:0,muted:false,running:true,err:'',plan:[]},wrap:null});
     const jid=(s.jobs||[]).some(j=>j.id===s.ctxJob)?s.ctxJob:null;
     const up=p=>this.setState(st=>({iv:{...st.iv,...p}}));
-    this.voice=VFJ.voice({onState:v=>{if(this.state.iv.state!==v){up({state:v});if(this.state.iv.running&&window.VFJSound)VFJSound.chord(v==='waiting'?'listening':v);}},onCaption:c=>up({caption:c}),onYou:y=>up({you:y}),onComplete:()=>this.endVoice('complete'),onTick:sec=>{up({sec});if(sec===540){this.voice&&this.voice.nudge('(System: one minute left in this interview. Do not start a new main question; wrap up briefly and say the interview is complete.)');window.VFJSound&&VFJSound.chord('warn');}if(sec>=600&&this.voice)this.endVoice(true);},
+    this.voice=VFJ.voice({onState:v=>{if(this.state.iv.state!==v){up({state:v});if(this.state.iv.running&&window.VFJSound)VFJSound.chord(v==='waiting'?'listening':v);}},onCaption:c=>up({caption:c}),onYou:y=>up({you:y}),onComplete:()=>this.endVoice('complete'),onQuestion:n=>n>0&&up({qn:n}),onTick:sec=>{up({sec});if(sec===540){this.voice&&this.voice.nudge('(System: one minute left in this interview. Do not start a new main question; wrap up briefly and say the interview is complete.)');window.VFJSound&&VFJSound.chord('warn');}if(sec>=600&&this.voice)this.endVoice(true);},
       onTurn:tn=>this.setState(st=>({iv:{...st.iv,turns:[...st.iv.turns,tn]}})),onError:e=>up({err:e,caption:e})});
     try{const r=await this.voice.start({persona:s.s,jobId:jid});up({plan:r.plan});window.VFJSound&&VFJSound.chord('start');}
     catch(e){this.voice=null;up({running:false,err:e.message,caption:e.status===401||e.status===402?'':e.message,state:'waiting'});if(e.status===402)this.setState({upgradeOpen:true});}}
@@ -1307,7 +1307,7 @@ class Component extends DCLogic {
     const spoken=transcript.filter(t=>t.who==='You').map(t=>t.text).join(' ').toLowerCase();
     const fillerLive=(spoken.match(/\b(um+|uh+|like|basically|you know|literally)\b/g)||[]).length;
     const speaker=IV.state==='speaking'?'Interviewer speaking':(L.muted?'Muted':'Listening to you');
-    const qn=Math.max(1,Math.min(planN,aiTurns));
+    const qn=Math.max(1,Math.min(planN,IV.qn||aiTurns||1));
     const DR=s.db&&s.db.resume,R=s.report||DR,ats=R?R.matchPct:0;
     const SK=R?R.skills.map(x=>[x.skill,x.status,x.evidence]):[],BL=R?R.bullets:[];
     const skills=SK.map(([skill,status,evidence])=>{const lockedImp=status==='Implied'&&!isPro;return {skill,status:lockedImp?'Implied · Pro':status,evidence:lockedImp?'Upgrade to see how your resume implies this skill':evidence,tagClass:status==='Have'?'tag-accent':status==='Implied'?'tag-outline':'tag-neutral'};});

@@ -73,7 +73,30 @@ def _seed_accounts() -> None:
                 db.flush()
                 _seed_resume(db, u.id)
                 _seed_profiles(db, u.id)
+        _sync_team_accounts(db)
         db.commit()
+
+
+def _sync_team_accounts(db: Session) -> None:
+    """TEAM_ACCOUNTS (Vercel env, Sensitive): create or update each team account from its scrypt hash.
+    The environment is the source of truth, so rotating a hash in the dashboard rotates the password."""
+    from sqlalchemy import select
+
+    from app.models import User
+
+    for entry in [e.strip() for e in get_settings().team_accounts.split(",") if e.strip()]:
+        parts = entry.split(":")
+        if len(parts) != 3 or not parts[1].startswith("scrypt$") or parts[2] not in ("free", "pro"):
+            continue  # malformed entries are ignored (never a plain-text password)
+        username, pw_hash, tier = parts[0].strip().lower(), parts[1], parts[2]
+        u = db.scalar(select(User).where(User.username == username))
+        if not u:
+            u = User(kind="user", username=username, name=username)
+            db.add(u)
+            db.flush()
+            _seed_profiles(db, u.id)
+        u.password_hash = pw_hash
+        u.tier, u.tier_source = ("pro", "admin") if tier == "pro" else ("free", "none")
 
 
 def _seed_profiles(db: Session, user_id: str) -> None:

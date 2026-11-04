@@ -63,7 +63,9 @@ class Settings(BaseSettings):
     sentry_dsn: str = ""
     cron_secret: str = ""
     billing_provider: str = "disabled"  # disabled (checkout always errors) | auto (Stripe when keys set) | stripe | stub
-    admin_secret: str = ""  # enables /api/admin/* (dev account management) when set; >= 32 chars
+    # Team accounts managed from the Vercel dashboard: "user:scrypt$...:pro,user2:scrypt$...:free".
+    # Hashes only (make them with `python -m app.cli team-entry`); created/updated at startup, no HTTP surface.
+    team_accounts: str = ""
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
     stripe_price_id: str = ""
@@ -127,6 +129,11 @@ class Settings(BaseSettings):
         if tier == "fast":
             chain = _split(self.gemini_model_fast) + chain
         return list(dict.fromkeys(chain))
+
+    def managed_usernames(self) -> set[str]:
+        """Accounts whose plan/password are managed server-side (shared seeds + team)."""
+        names = {x.split(":")[0] for x in self.seed_accounts.split(",") if x.count(":") == 2}
+        return names | {e.split(":")[0].strip().lower() for e in self.team_accounts.split(",") if e.count(":") == 2}
 
     def keys_for(self, purpose: str) -> list[str]:
         own = _split(getattr(self, f"gemini_keys_{purpose.lower()}", ""))

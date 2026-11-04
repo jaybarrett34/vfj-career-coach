@@ -152,8 +152,7 @@ INTEGRATION_ID = "vfj-pro-checkout-qmtzkrwa"
 
 
 def _seeded(user: User) -> bool:
-    names = {x.split(":")[0] for x in get_settings().seed_accounts.split(",") if x.count(":") == 2}
-    return bool(user.username) and user.username in names
+    return bool(user.username) and user.username in get_settings().managed_usernames()
 
 
 def checkout(db: Session, user: User) -> dict:
@@ -161,7 +160,7 @@ def checkout(db: Session, user: User) -> dict:
     if user.kind != "user":
         raise HTTPException(401, "Create an account first.")
     if _seeded(user):  # shared demo logins keep a fixed plan so one visitor can't change it for everyone
-        raise HTTPException(409, "Shared demo accounts have a fixed plan. Sign up for your own account to try billing.")
+        raise HTTPException(409, "This account's plan is managed by your team admin.")
     if s.payments_disabled:  # checkout switched off: nothing can be charged
         raise HTTPException(503, "Payments are temporarily unavailable. You have not been charged. Please try again later.")
     sub = current(db, user)
@@ -197,7 +196,7 @@ def checkout(db: Session, user: User) -> dict:
 def cancel(db: Session, user: User) -> dict:
     """Cancel at period end: Pro stays until the paid month runs out, then the account drops to Free."""
     if _seeded(user):
-        raise HTTPException(409, "Shared demo accounts have a fixed plan.")
+        raise HTTPException(409, "This account's plan is managed by your team admin.")
     sub = current(db, user)
     if not sub:
         raise HTTPException(409, "There's no active subscription to cancel.")

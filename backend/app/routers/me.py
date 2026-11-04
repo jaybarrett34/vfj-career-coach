@@ -46,7 +46,7 @@ def me(db: Session = Depends(get_db), v: Viewer = Depends(get_viewer)):
         "tier": v.tier, "kind": v.kind, "features": sorted(v.features),
         "email": u.email if u else None, "name": u.name if u else None,
         "createdAt": u.created_at if u and u.kind == "user" else None,
-        "sharedDemo": bool(u and u.username in {x.split(":")[0] for x in get_settings().seed_accounts.split(",") if x.count(":") == 2}),
+        "sharedDemo": bool(u and u.username in get_settings().managed_usernames()),  # managed accounts: no self-service password/plan
         "tierSource": u.tier_source if u else None, "expiresAt": u.expires_at if u and u.kind == "guest" else None, "username": u.username if u else None,
         "activeProfile": _profile_out(p) if p else None,
         "billing": get_settings().billing_provider,

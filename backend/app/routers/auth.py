@@ -160,8 +160,7 @@ COMMON = {"password", "password1", "12345678", "123456789", "1234567890", "qwert
 def _check_new_account(username: str, password: str) -> None:
     from app.config import get_settings
 
-    seeded = {x.split(":")[0] for x in get_settings().seed_accounts.split(",") if x.count(":") == 2}
-    if username in RESERVED or username in seeded:
+    if username in RESERVED or username in get_settings().managed_usernames():
         raise HTTPException(422, "That username is reserved. Pick another.")
     pw = password.lower()
     if pw in COMMON or username in pw or len(set(password)) < 4:
@@ -205,7 +204,7 @@ def change_password(body: PasswordIn, request: Request, response: Response, db: 
     if not user or user.kind != "user" or not user.password_hash:
         raise HTTPException(401, "Log in first.")
     if _seeded_name(user.username):
-        raise HTTPException(409, "Shared demo accounts can't change their password.")
+        raise HTTPException(409, "This account's password is managed by your team admin.")
     if not verify_password(body.current, user.password_hash):
         raise HTTPException(403, "Your current password is incorrect.")
     pw = body.new.lower()
@@ -221,7 +220,7 @@ def change_password(body: PasswordIn, request: Request, response: Response, db: 
 def _seeded_name(username: str | None) -> bool:
     from app.config import get_settings
 
-    return bool(username) and username in {x.split(":")[0] for x in get_settings().seed_accounts.split(",") if x.count(":") == 2}
+    return bool(username) and username in get_settings().managed_usernames()
 
 
 @router.post("/logout-all")

@@ -38,12 +38,11 @@ Renewals are monthly, anchored to the start day (Jan 31 → Feb 28 → Mar 31). 
 ## Accounts
 - **Sign-up** creates Free accounts. Usernames are 3–40 characters `[a-z0-9_.-]`, and some names are reserved. Passwords need 8+ characters, can't be common, and can't contain the username.
 - **Settings:** change password (signs out other devices), sign out of all devices, export data, delete account.
-- **Pro dev accounts for teammates:** set `ADMIN_SECRET` (32+ random characters) in the Vercel dashboard as a Sensitive variable. The admin API answers 404 without it. Then:
+- **Team accounts (server-side only).** No HTTP route exists for this. Each teammate's entry is made on a trusted machine:
   ```bash
-  cd backend && VFJ_URL=https://your-domain ADMIN_SECRET=... uv run python scripts/admin.py create alex 'a-long-password' pro
-  uv run python scripts/admin.py list      # same env vars
+  cd backend && uv run python -m app.cli team-entry alex pro   # hidden password prompt → prints alex:scrypt$...:pro
   ```
-  Remove `ADMIN_SECRET` when you're done.
+  Paste the entries, comma-separated, into `TEAM_ACCOUNTS` in the Vercel dashboard (Sensitive), then redeploy. The accounts are created or updated on startup, and the env var is the source of truth. Other console commands (`create-user`, `reset-password`, `set-tier`, `delete-user`, `list-users`) talk to `DATABASE_URL` directly and ask for confirmation when the target is Postgres.
 - **Shared seeded accounts** (`demo`/`123` Pro, `free`/`123` Free) have a fixed plan and password. Turn them off with `SEED_ACCOUNTS=` (set to empty).
 
 ## Proving the voice interview

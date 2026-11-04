@@ -10,6 +10,7 @@ interview from the real UI, waits for the interviewer to greet and ask, lets the
 the answer is transcribed and the interviewer responds, then ends the interview and checks the scored debrief.
 """
 
+import os
 import sys
 import time
 
@@ -75,7 +76,7 @@ with sync_playwright() as p:
     status_seen: list[str] = []
     auto_ended = False
     t_wait = time.time()
-    while time.time() - t_wait < 150:  # wait for the interviewer to close the interview by itself
+    while time.time() - t_wait < float(os.environ.get("E2E_WAIT", "150")):  # wait for the interviewer to close it
         stx = page.evaluate("() => (document.querySelector('.vfj-dots') || {}).innerText || ''")
         if stx and (not status_seen or status_seen[-1] != stx):
             status_seen.append(stx)

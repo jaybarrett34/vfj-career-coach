@@ -151,6 +151,19 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
       const t = Math.max(S.out.currentTime + 0.03, S.nextT); src.start(t); S.nextT = t + buf.duration;
       S.sources.push(src); src.onended = () => { S.sources = S.sources.filter(x => x !== src); };
     }
+    // End once the interviewer has finished speaking its closing line (end_interview tool, or the phrase backup).
+    function closeWhenQuiet() {
+      if (S.closing || S.ending) return; S.closing = true;
+      let quiet = 0;
+      const wait = () => {
+        if (S.ending) return;
+        const playing = S.out && S.nextT > S.out.currentTime;
+        quiet = playing || !S.aiDone ? 0 : quiet + 1;
+        if (quiet < 3) return setTimeout(wait, 250);   // ~0.75 s of silence after the last audio chunk
+        emit('onComplete');
+      };
+      wait();
+    }
     function stopAudio() { S.sources.forEach(s => { try { s.stop(); } catch (e) {} }); S.sources = []; S.nextT = 0; }
 
     function connect(resume) {
@@ -161,6 +174,16 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
         if (m.setupComplete) { S.mark && S.mark('ready'); S.ready = true; if (!resume) ws.send(JSON.stringify({ realtimeInput: { text: '(The candidate has joined. Greet them and begin.)' } })); return; }
         if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.newHandle) S.handle = m.sessionResumptionUpdate.newHandle;
         if (m.goAway) { try { ws.close(); } catch (e) {} setTimeout(() => connect(true), 200); return; }
+        if (m.toolCall) {  // the interviewer reports progress / ends the interview through function calls
+          const replies = [];
+          for (const fc of m.toolCall.functionCalls || []) {
+            if (fc.name === 'question_started') emit('onQuestion', Number((fc.args || {}).n) || 0);
+            if (fc.name === 'end_interview') closeWhenQuiet();
+            if (fc.name !== 'end_interview') replies.push({ id: fc.id, name: fc.name, response: { ok: true } });  // no reply to end: replying makes it speak again
+          }
+          if (replies.length && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: replies } }));
+          return;
+        }
         const sc = m.serverContent; if (!sc) return;
         if (sc.inputTranscription && sc.inputTranscription.text) { S.youLine += sc.inputTranscription.text; S.lastIn = performance.now(); S.userSpoke = true; emit('onYou', S.youLine); }
         if (sc.outputTranscription && sc.outputTranscription.text) {
@@ -171,11 +194,7 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
         if (sc.interrupted) stopAudio();
         if ((sc.turnComplete || sc.interrupted) && !S.aiDone) {
           caption(true); pushTurn('ai', S.aiLine); S.aiDone = true;
-          if (sc.turnComplete && DONE_RE.test(S.aiLine) && !S.closing) {  // all planned questions asked → let it finish speaking, then end
-            S.closing = true;
-            const wait = () => { if (S.ending) return; if (S.out && S.nextT > S.out.currentTime) return setTimeout(wait, 250); setTimeout(() => emit('onComplete'), 600); };
-            wait();
-          }
+          if (sc.turnComplete && DONE_RE.test(S.aiLine)) closeWhenQuiet();  // backup if the tool call is missed
         }
       };
       ws.onclose = e => { if (!S.ending && S.ws === ws && e.code !== 1000) emit('onError', 'Voice connection closed (' + (e.reason || e.code) + ').'); };
