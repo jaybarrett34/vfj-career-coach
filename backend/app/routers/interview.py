@@ -66,6 +66,10 @@ def live_token(sid: str, request: Request, db: Session = Depends(get_db), v: Vie
     s = iv.get_owned(db, v.user_id, sid)
     if s.status in ("scoring", "scored"):
         raise HTTPException(409, "This interview is already finished.")
+    from app.interview.service import _over_time
+
+    if _over_time(s):
+        raise HTTPException(409, "Time's up: interviews are capped at 10 minutes.")
     try:
         tok = gemini.mint_live_token(system_prompt=s.system_prompt)
     except gemini.AIUnavailable as e:

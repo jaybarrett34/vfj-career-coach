@@ -11,7 +11,7 @@
     else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
     const r = await fetch(path, opts);
     const data = (r.headers.get('content-type') || '').includes('json') ? await r.json() : await r.text();
-    if (!r.ok) throw Object.assign(new Error((data && data.detail) || 'Request failed (' + r.status + ')'), { status: r.status, data });
+    if (!r.ok) { if (r.status === 401) window.dispatchEvent(new CustomEvent('vfj:unauthorized')); throw Object.assign(new Error((data && data.detail) || 'Request failed (' + r.status + ')'), { status: r.status, data }); }
     return data;
   }
   const get = p => req('GET', p), post = (p, b) => req('POST', p, b === undefined ? {} : b), put = p => req('PUT', p), del = p => req('DELETE', p);
@@ -19,7 +19,7 @@
   // Server-sent events over POST. onEvent receives every {type,...} object; resolves with the `result` event.
   async function sse(path, body, onEvent) {
     const r = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
-    if (!r.ok) { const d = await r.json().catch(() => ({})); throw Object.assign(new Error(d.detail || 'Request failed (' + r.status + ')'), { status: r.status }); }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); if (r.status === 401) window.dispatchEvent(new CustomEvent('vfj:unauthorized')); throw Object.assign(new Error(d.detail || 'Request failed (' + r.status + ')'), { status: r.status }); }
     const reader = r.body.getReader(), dec = new TextDecoder();
     let buf = '', result = null;
     for (;;) {
@@ -66,8 +66,9 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
   // ── API surface ───────────────────────────────────────────────────────────
   const api = {
     me: () => get('/api/me'),
-    login: (username, password) => post('/api/auth/login', { username, password }),
-    signup: (username, password) => post('/api/auth/signup', { username, password }),
+    login: (username, password, remember) => post('/api/auth/login', { username, password, remember: !!remember }),
+    signup: (username, password, remember) => post('/api/auth/signup', { username, password, remember: !!remember }),
+    logoutAll: () => post('/api/auth/logout-all'),
     logout: () => post('/api/auth/logout'),
     checkout: () => post('/api/billing/checkout'),
     portal: () => post('/api/billing/portal'),
@@ -154,7 +155,7 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
       ws.onopen = () => { const setup = { model: 'models/' + S.tok.model }; if (resume && S.handle) setup.sessionResumption = { handle: S.handle }; ws.send(JSON.stringify({ setup })); };
       ws.onmessage = async ev => {
         const m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text());
-        if (m.setupComplete) { S.ready = true; if (!resume) ws.send(JSON.stringify({ realtimeInput: { text: '(The candidate has joined. Greet them and begin.)' } })); return; }
+        if (m.setupComplete) { S.mark && S.mark('ready'); S.ready = true; if (!resume) ws.send(JSON.stringify({ realtimeInput: { text: '(The candidate has joined. Greet them and begin.)' } })); return; }
         if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.newHandle) S.handle = m.sessionResumptionUpdate.newHandle;
         if (m.goAway) { try { ws.close(); } catch (e) {} setTimeout(() => connect(true), 200); return; }
         const sc = m.serverContent; if (!sc) return;
@@ -163,7 +164,7 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
           if (S.aiDone) { pushTurn('user', S.youLine); S.youLine = ''; emit('onYou', ''); S.aiLine = ''; S.aiShown = 0; S.aiDone = false; S.userSpoke = false; }
           S.aiLine += sc.outputTranscription.text; caption(false);
         }
-        for (const p of (sc.modelTurn && sc.modelTurn.parts) || []) if (p.inlineData && p.inlineData.data) play(p.inlineData.data);
+        for (const p of (sc.modelTurn && sc.modelTurn.parts) || []) if (p.inlineData && p.inlineData.data) { if (S.mark && !window.__vfjVoiceTimings.firstAudio) S.mark('firstAudio'); play(p.inlineData.data); }
         if (sc.interrupted) stopAudio();
         if ((sc.turnComplete || sc.interrupted) && !S.aiDone) { caption(true); pushTurn('ai', S.aiLine); S.aiDone = true; }
       };
@@ -179,17 +180,27 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
 
     return {
       async start({ persona, jobId }) {
-        try {
-          S.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
-        } catch (e) {
-          throw new Error(e.name === 'NotAllowedError' ? 'Microphone blocked. Allow it from the address bar, then press Restart.'
-            : e.name === 'NotFoundError' ? 'No microphone found. Plug one in, then press Restart.' : 'Microphone unavailable.');
-        }
-        const s = await post('/api/interview/sessions', { mode: 'voice', persona, job_id: jobId || null });
+        const T0 = performance.now(), mark = k => { (window.__vfjVoiceTimings = window.__vfjVoiceTimings || {})[k] = Math.round(performance.now() - T0); };
+        window.__vfjVoiceTimings = {};
+        // In parallel: microphone permission + creating the session (the server writes the question plan).
+        const micP = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
+          .then(st => { mark('mic'); return st; }, e => {
+            throw new Error(e.name === 'NotAllowedError' ? 'Microphone blocked. Allow it from the address bar, then press Start again.'
+              : e.name === 'NotFoundError' ? 'No microphone found. Plug one in, then press Start again.' : 'Microphone unavailable.');
+          });
+        const sessP = post('/api/interview/sessions', { mode: 'voice', persona, job_id: jobId || null }).then(s => { mark('session'); return s; });
+        let s;
+        try { [S.stream, s] = await Promise.all([micP, sessP]); }
+        catch (e) { micP.then(st => st.getTracks().forEach(tr => tr.stop()), () => {}); throw e; }
         S.id = s.id; S.plan = s.plan;
-        S.tok = await post('/api/interview/sessions/' + s.id + '/token');
+        // In parallel: the locked Live token + the audio pipeline (worklet + output context).
         S.in = new AudioContext({ sampleRate: 16000 });
-        await S.in.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+        S.out = new AudioContext({ sampleRate: 24000 });
+        const [tok] = await Promise.all([
+          post('/api/interview/sessions/' + s.id + '/token').then(x => { mark('token'); return x; }),
+          S.in.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))).then(() => mark('audio')),
+        ]);
+        S.tok = tok;
         const node = new AudioWorkletNode(S.in, 'cap'), ratio = S.in.sampleRate / 16000; let acc = [];
         node.port.onmessage = ({ data }) => {
           if (S.muted || !S.ready || !S.ws || S.ws.readyState !== 1) return;
@@ -200,12 +211,13 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
           }
         };
         S.in.createMediaStreamSource(S.stream).connect(node);
-        S.out = new AudioContext({ sampleRate: 24000 });
+        S.mark = mark;
         connect(false);
         S.timer = setInterval(() => { S.sec++; emit('onTick', S.sec); }, 1000);
         loop();
         return { id: s.id, plan: s.plan };
       },
+      nudge(text) { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ realtimeInput: { text } })); },
       mute(on) { S.muted = on; if (on && S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); },
       async stop() {
         if (S.ending) return S.id; S.ending = true;

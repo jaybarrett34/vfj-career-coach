@@ -151,10 +151,17 @@ def _client():
 INTEGRATION_ID = "vfj-pro-checkout-qmtzkrwa"
 
 
+def _seeded(user: User) -> bool:
+    names = {x.split(":")[0] for x in get_settings().seed_accounts.split(",") if x.count(":") == 2}
+    return bool(user.username) and user.username in names
+
+
 def checkout(db: Session, user: User) -> dict:
     s = get_settings()
     if user.kind != "user":
-        raise HTTPException(401, "Create a free account first.")
+        raise HTTPException(401, "Create an account first.")
+    if _seeded(user):  # shared demo logins keep a fixed plan so one visitor can't change it for everyone
+        raise HTTPException(409, "Shared demo accounts have a fixed plan. Sign up for your own account to try billing.")
     sub = current(db, user)
     if sub and sub.cancel_at_period_end:  # upgrading while a cancel is pending = undo the cancel
         return resume(db, user)
@@ -187,6 +194,8 @@ def checkout(db: Session, user: User) -> dict:
 
 def cancel(db: Session, user: User) -> dict:
     """Cancel at period end: Pro stays until the paid month runs out, then the account drops to Free."""
+    if _seeded(user):
+        raise HTTPException(409, "Shared demo accounts have a fixed plan.")
     sub = current(db, user)
     if not sub:
         raise HTTPException(409, "There's no active subscription to cancel.")

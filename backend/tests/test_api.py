@@ -214,3 +214,56 @@ def test_billing_overview_upgrade_cancel_resume(client):
     o = client.get("/api/billing").json()
     assert o["renewsAt"] and o["canCancel"] and [h["kind"] for h in o["history"]][:2] == ["cancel_undone", "cancel_scheduled"]
     assert client.post("/api/billing/resume").status_code == 409
+
+
+def test_pro_only_messages_never_say_free_account(client):
+    r = client.post("/api/interview/sessions", json={})  # guest
+    assert r.status_code == 401 and "Pro feature" in r.json()["detail"] and "free account" not in r.json()["detail"]
+    client.post("/api/auth/login", json={"username": "free", "password": "123"})
+    r = client.post("/api/interview/sessions", json={})
+    assert r.status_code == 402 and r.json()["detail"] == "Mock interviewing is a Pro feature."
+
+
+def test_interview_is_capped_at_ten_minutes(client):
+    from datetime import timedelta
+
+    from app.db import session_scope
+    from app.models import InterviewSession
+    client.post("/api/auth/login", json={"username": "demo", "password": "123"})
+    sid = client.post("/api/interview/sessions", json={"mode": "text"}).json()["id"]
+    client.post(f"/api/interview/sessions/{sid}/reply", json={})
+    client.post(f"/api/interview/sessions/{sid}/reply", json={"answer": "I built a Python pipeline."})
+    with session_scope() as db:
+        s = db.get(InterviewSession, sid)
+        s.started_at = s.started_at - timedelta(minutes=15)  # pretend 15 minutes passed
+    r = client.post(f"/api/interview/sessions/{sid}/reply", json={"answer": "late answer"})
+    assert r.status_code == 409 and "10 minutes" in r.json()["detail"]
+    done = client.post(f"/api/interview/sessions/{sid}/complete").json()
+    assert done["wrap"][2]["v"] == "10:00"  # duration is capped
+
+
+def test_stay_logged_in_cookie_and_sign_out_everywhere(client):
+    r = client.post("/api/auth/login", json={"username": "free", "password": "123", "remember": False})
+    sc = r.headers["set-cookie"].lower()
+    assert "httponly" in sc and "samesite=lax" in sc and "max-age" not in sc  # browser-session cookie
+    r = client.post("/api/auth/login", json={"username": "free", "password": "123", "remember": True})
+    assert "max-age=2592000" in r.headers["set-cookie"].lower()  # 30 days
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    with TestClient(app) as other:  # a second device
+        other.post("/api/auth/login", json={"username": "free", "password": "123", "remember": True})
+        assert other.get("/api/me").json()["tier"] == "free"
+        assert client.post("/api/auth/logout-all").json()["sessions_ended"] >= 2
+        assert other.get("/api/me").json()["tier"] == "guest"  # revoked everywhere
+    from app.db import session_scope
+    from app.models import AuthSession
+    with session_scope() as db:  # tokens are stored hashed, never raw
+        assert all(len(s.token_hash) == 64 for s in db.query(AuthSession).all())
+
+
+def test_shared_demo_accounts_cannot_change_plan(client):
+    client.post("/api/auth/login", json={"username": "free", "password": "123"})
+    r = client.post("/api/billing/checkout")
+    assert r.status_code == 409 and "fixed plan" in r.json()["detail"]
+    assert client.get("/api/me").json()["tier"] == "free"

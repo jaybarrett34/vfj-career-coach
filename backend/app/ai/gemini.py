@@ -35,9 +35,9 @@ def _client(key: str, api_version: str = "v1beta") -> genai.Client:
     if ck not in _clients:
         _clients[ck] = genai.Client(
             api_key=key,
-            # 1 retry only: on overload we'd rather move to the next model than wait.
+            # No SDK retry + 25 s cap: on overload (503/504) move to the next model in the chain immediately.
             http_options=types.HttpOptions(
-                api_version=api_version, timeout=45_000, retry_options=types.HttpRetryOptions(attempts=2)
+                api_version=api_version, timeout=25_000, retry_options=types.HttpRetryOptions(attempts=1)
             ),
         )
     return _clients[ck]

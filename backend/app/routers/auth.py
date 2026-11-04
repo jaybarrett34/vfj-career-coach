@@ -24,6 +24,7 @@ from app.security.identity import (
     get_viewer,
     issue_session,
     merge_guest,
+    revoke_all,
     revoke_current,
     sha,
     viewer_for,
@@ -130,6 +131,7 @@ def google_callback(code: str = "", state: str = "", db: Session = Depends(get_d
 class LoginIn(BaseModel):
     username: str = Field(min_length=1, max_length=40)
     password: str = Field(min_length=1, max_length=200)
+    remember: bool = False  # "Stay logged in"
 
 
 @router.post("/login")
@@ -139,13 +141,15 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     if not verify_password(body.password, user.password_hash if user else None) or not user:
         raise HTTPException(401, "Wrong username or password.")
     merge_guest(db, current_guest_id(db, request), user)
-    issue_session(db, response, user)
+    revoke_current(db, request)
+    issue_session(db, response, user, remember=body.remember)
     return _me(user) | {"username": user.username}
 
 
 class SignupIn(BaseModel):
     username: str = Field(min_length=3, max_length=40, pattern=r"^[A-Za-z0-9_.-]+$")
     password: str = Field(min_length=3, max_length=200)
+    remember: bool = False
 
 
 @router.post("/signup")
@@ -158,7 +162,8 @@ def signup(body: SignupIn, request: Request, response: Response, db: Session = D
     db.add(user)
     db.flush()
     merge_guest(db, current_guest_id(db, request), user)
-    issue_session(db, response, user)
+    revoke_current(db, request)
+    issue_session(db, response, user, remember=body.remember)
     return _me(user) | {"username": user.username}
 
 
@@ -167,3 +172,13 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
     revoke_current(db, request)
     clear_cookie(response)
     return {"ok": True}
+
+
+@router.post("/logout-all")
+def logout_all(response: Response, db: Session = Depends(get_db), viewer=Depends(get_viewer)):
+    """Sign out of every device (e.g. after using a shared computer)."""
+    if not viewer.user_id:
+        raise HTTPException(401, "You're not signed in.")
+    n = revoke_all(db, viewer.user_id)
+    clear_cookie(response)
+    return {"ok": True, "sessions_ended": n}

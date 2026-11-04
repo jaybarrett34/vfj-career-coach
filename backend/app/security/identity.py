@@ -33,7 +33,14 @@ from app.models import (
 )
 from app.security.entitlements import features_for
 
-COOKIE = "vfj_sid"
+
+def cookie_name() -> str:
+    """`__Host-` prefix in production: the browser only accepts it with Secure, Path=/ and no Domain,
+    so a subdomain or a plain-HTTP page can never plant or overwrite it."""
+    return "vfj_sid" if get_settings().is_dev else "__Host-vfj_sid"
+
+
+SHORT_SESSION_HOURS = 12  # "stay logged in" off: browser-session cookie + 12h server-side limit
 
 
 def sha(token: str) -> str:
@@ -69,27 +76,40 @@ def viewer_for(user: User | None) -> Viewer:
     return Viewer(user=user, tier=t, features=features_for(t))
 
 
-def _set_cookie(resp: Response, token: str, max_age_s: int) -> None:
+def _set_cookie(resp: Response, token: str, max_age_s: int | None) -> None:
+    """httpOnly (scripts can't read it, so XSS can't steal it), SameSite=Lax (+ the Origin check in main.py
+    for CSRF), Secure outside dev. max_age=None → a browser-session cookie that dies when the browser closes."""
     s = get_settings()
-    resp.set_cookie(
-        COOKIE, token, max_age=max_age_s, httponly=True, samesite="lax", secure=not s.is_dev, path="/"
-    )
+    resp.set_cookie(cookie_name(), token, max_age=max_age_s, httponly=True, samesite="lax", secure=not s.is_dev, path="/")
 
 
 def clear_cookie(resp: Response) -> None:
-    resp.delete_cookie(COOKIE, path="/")
+    resp.delete_cookie(cookie_name(), path="/", secure=not get_settings().is_dev, httponly=True, samesite="lax")
 
 
-def issue_session(db: Session, resp: Response, user: User, days: float | None = None) -> None:
+def issue_session(db: Session, resp: Response, user: User, days: float | None = None, remember: bool = True) -> None:
+    """New random 256-bit token per login (no session fixation); only its SHA-256 is stored, so a leaked
+    database can't be replayed. remember=False → short server lifetime + non-persistent cookie."""
     s = get_settings()
-    days = days if days is not None else s.session_days
+    if remember:
+        life = timedelta(days=days if days is not None else s.session_days)
+        max_age = int(life.total_seconds())
+    else:
+        life, max_age = timedelta(hours=SHORT_SESSION_HOURS), None
     token = secrets.token_urlsafe(32)
-    db.add(AuthSession(token_hash=sha(token), user_id=user.id, expires_at=utcnow() + timedelta(days=days)))
-    _set_cookie(resp, token, int(days * 86400))
+    db.add(AuthSession(token_hash=sha(token), user_id=user.id, expires_at=utcnow() + life))
+    _set_cookie(resp, token, max_age)
+
+
+def revoke_all(db: Session, user_id: str) -> int:
+    """Sign out everywhere: every session token for this user stops working immediately."""
+    from sqlalchemy import delete
+
+    return db.execute(delete(AuthSession).where(AuthSession.user_id == user_id)).rowcount
 
 
 def _load(db: Session, request: Request) -> User | None:
-    token = request.cookies.get(COOKIE)
+    token = request.cookies.get(cookie_name())
     if not token or len(token) > 100:
         return None
     sess = db.get(AuthSession, sha(token))
@@ -135,12 +155,20 @@ def require_account(viewer: Viewer = Depends(get_viewer)) -> Viewer:
 def require_feature(feature: str):
     """Dependency factory: 401 for guests, 402 when the tier lacks the feature."""
 
+    from app.security.entitlements import FREE, PRO_LABELS
+
+    pro_only = feature not in FREE
+    label = PRO_LABELS.get(feature, "This")
+
     def dep(viewer: Viewer = Depends(get_viewer)) -> Viewer:
         if viewer.can(feature):
             return viewer
-        if viewer.tier == "guest":
-            raise HTTPException(401, "Create a free account to use this.")
-        raise HTTPException(402, "This is a Pro feature.")
+        if pro_only:  # Pro features say so to everyone; guests get told how to get there
+            msg = f"{label} is a Pro feature."
+            if viewer.tier == "guest":
+                raise HTTPException(401, f"{msg} Create an account, then upgrade to Pro.")
+            raise HTTPException(402, msg)
+        raise HTTPException(401, "Create a free account to use this.")
 
     return dep
 
@@ -171,7 +199,7 @@ def current_guest_id(db: Session, request: Request) -> str | None:
 
 
 def revoke_current(db: Session, request: Request) -> None:
-    token = request.cookies.get(COOKIE)
+    token = request.cookies.get(cookie_name())
     if token:
         sess = db.get(AuthSession, sha(token))
         if sess:

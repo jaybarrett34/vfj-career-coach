@@ -60,7 +60,12 @@ def _seed_accounts() -> None:
         return
     with SessionLocal() as db:
         for username, password, tier in spec:
-            if not db.scalar(select(User).where(User.username == username)):
+            existing = db.scalar(select(User).where(User.username == username))
+            if existing:  # shared demo accounts are pinned to their plan on every start
+                existing.tier = "pro" if tier == "pro" else "free"
+                existing.tier_source = "admin" if tier == "pro" else "none"
+                continue
+            if not existing:
                 pro = tier == "pro"
                 u = User(kind="user", username=username, name=username, password_hash=hash_password(password),
                          tier="pro" if pro else "free", tier_source="admin" if pro else "none")
